@@ -221,9 +221,12 @@ def percentile_ranks(values):
 def build():
     entries = json.loads((ENTRIES / "meta.json").read_text())
     slugs = sorted(entry["slug"] for entry in entries)
-    sources = {slug: (ENTRIES / f"{slug}.html").read_text(errors="replace") for slug in slugs}
+    sources = {slug: (ENTRIES / f"{slug}.html").read_text() for slug in slugs}
     count = len(slugs)
     token_lists = {slug: tokens(scripts(html)) for slug, html in sources.items()}
+    for slug, token_list in token_lists.items():
+        if len(token_list) < 3:
+            sys.exit(f"{slug}: no inline <script> code to compare; bench/similarity.py needs the game's JavaScript in the page")
 
     vectors = code_vectors(token_lists)
     style_keys, style = zscores({slug: style_features(sources[slug], token_lists[slug]) for slug in slugs})

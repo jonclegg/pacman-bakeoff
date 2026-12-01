@@ -7,7 +7,8 @@ const SORT_VALUE = {
   time: (entry) => entry.duration_ms,
   tokens: (entry) => entry.output_tokens ?? entry.tokens_total,
   released: (entry) => (entry.released == null ? null : Date.parse(entry.released)),
-  like: (entry) => (entry.slug === gallery.NEWEST.slug ? 101 : gallery.likeness(gallery.NEWEST.slug, entry.slug)),
+  // The compared model stays first in either direction.
+  like: (entry, order) => (entry.slug === gallery.NEWEST.slug ? (order === "desc" ? 101 : -1) : gallery.likeness(gallery.NEWEST.slug, entry.slug)),
 };
 
 test("gallery loads every card with no console errors", async ({ page }) => {
@@ -42,7 +43,7 @@ for (const [key, valueOf] of Object.entries(SORT_VALUE)) {
 
       const slugs = await gallery.shownSlugs(page);
       expect([...slugs].sort()).toEqual(gallery.META.map((entry) => entry.slug).sort());
-      const values = slugs.map((slug) => valueOf(gallery.BY_SLUG.get(slug)));
+      const values = slugs.map((slug) => valueOf(gallery.BY_SLUG.get(slug), order));
       const known = values.filter((value) => value != null);
       expect(values.slice(known.length).every((value) => value == null), "cards without a value sort last").toBe(true);
       expect(known).toEqual([...known].sort((a, b) => (order === "desc" ? b - a : a - b)));
@@ -236,4 +237,26 @@ test("on a phone the Like… sort and its model picker fit the screen", async ({
   await expect(page.locator(".like-select")).toBeVisible();
   const [scrollWidth, innerWidth] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
   expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+});
+
+test("opening a lookalike from DETAILS keeps Back returning focus to the original card", async ({ page }) => {
+  await gallery.openGallery(page);
+  const entry = gallery.NEWEST;
+  const cardLink = page.locator(`.cab-link[href="./entries/${entry.slug}.html"]`);
+  await cardLink.click();
+  await page.click(".play-details-toggle");
+  await page.locator(".details .details-like .like-name").first().click();
+  await expect(page.locator(".details")).toBeHidden();
+  await expect(page.locator(".play-back")).toBeFocused();
+
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`#${entry.slug.replace(/\./g, "\\.")}$`));
+  // Record where focus goes: a gallery preview game may take focus right after (a separate, older quirk).
+  await page.evaluate(() => {
+    window.__focused = [];
+    document.addEventListener("focusin", (event) => window.__focused.push(event.target.getAttribute("href")));
+  });
+  await page.goBack();
+  await expect(page.locator(".play")).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.__focused)).toContain(`./entries/${entry.slug}.html`);
 });

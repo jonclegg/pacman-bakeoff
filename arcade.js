@@ -64,8 +64,11 @@ const SORT_VALUE = {
   time: (entry) => entry.duration_ms,
   tokens: (entry) => stripToken(entry).value,
   released: (entry) => (entry.released == null ? null : Date.parse(entry.released)),
-  // The model being compared against sorts first, above its closest match.
-  like: (entry) => (entry.slug === state.likeTo ? 101 : similarity.likeness.get(state.likeTo).get(entry.slug)),
+  // The model being compared against stays first in either direction.
+  like: (entry) => {
+    if (entry.slug === state.likeTo) return state.descending ? 101 : -1;
+    return similarity.likeness.get(state.likeTo).get(entry.slug);
+  },
 };
 // The direction a sort key starts in when first picked: the most useful end first.
 const SORT_DESCENDING_FIRST = { score: true, cost: false, time: false, tokens: false, released: true, like: true };
@@ -256,10 +259,10 @@ function buildCard(entry, index, color, asked) {
     h("span", "cab-like-name", modelLabel(entriesBySlug.get(best.slug))),
     h("span", "cab-like-num", String(best.likeness))
   );
+  likeButton.title = `Sort the gallery by likeness to ${name}`;
   likeButton.addEventListener("click", () => sortLikeTo(entry.slug));
   like.append(likeButton);
   const badge = h("span", "cab-likeness");
-  badge.setAttribute("aria-hidden", "true");
 
   body.append(tags, like, statList("cab-stats", stripRows(entry)), details);
   el.append(screen, body, badge);
@@ -691,7 +694,11 @@ function bindEvents() {
   ui.detailsToggle.addEventListener("click", openDetails);
   ui.details.querySelector(".details-close").addEventListener("click", () => ui.details.close());
   // Browsers restore focus unreliably here (WebKit leaves it on the hidden close button).
-  ui.details.addEventListener("close", () => ui.detailsToggle.focus());
+  // Skip it when the close came from switching games, which already focused BACK.
+  ui.details.addEventListener("close", () => {
+    const focus = document.activeElement;
+    if (focus === document.body || ui.details.contains(focus)) ui.detailsToggle.focus();
+  });
   // A click on the dialog itself, not its box, is a click on the backdrop.
   ui.details.addEventListener("click", (event) => {
     if (event.target === ui.details) ui.details.close();
@@ -786,6 +793,8 @@ function syncLike() {
     h("strong", "", name),
     `. For scale, two models from the same company typically score ${same} and two from different companies ${other}.`
   );
+  const anchorCard = cards.find((card) => card.entry.slug === state.likeTo);
+  if (anchorCard.el.hidden) ui.likeBanner.append(` ${name}'s own card is hidden by the current search or model filter.`);
   for (const card of cards) {
     const anchor = card.entry.slug === state.likeTo;
     card.el.classList.toggle("is-like-anchor", anchor);
@@ -970,7 +979,8 @@ function cardFromHash() {
 }
 
 function openPlay(entry, returnEl) {
-  playReturn = returnEl;
+  // Switching games from inside the play screen keeps the gallery card Back should return to.
+  if (ui.play.hidden) playReturn = returnEl;
   history.pushState({ play: entry.slug }, "", `#${entry.slug}`);
   showPlay(entry);
 }
