@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-01: add ergo-1.0 (93) and a Bedrock harness (PR #68)
+
+- **What changed:** a new card, `ergo-1.0` (Amazon Ergo, released 2026-12-01), scored 93 on v4 (8th= of 57, level with claude-sonnet-5-5 and kimi-k3.1-pro). Its harness label is new: "Bedrock (proxy) / Claude Code", and the model filter gains an Amazon group (`arcade.js` company map). Scoring docs v2/v3/v4 gain its rows and a findings row; ranks below it move down one.
+- **Operator:** new runner lane `claude-code-bedrock`: start `python3 bench/bedrock_proxy.py 8793 <usage_log.jsonl> us-east-1` with short-lived AWS credentials in its environment (Claude Code never sees them), then `bench/run_cell.py claude-code-bedrock <bedrock-model-or-profile-id> <run_name>`, and price with `--rates` from the Bedrock price list. `run_cell.py` also takes `PACBAKE_SHARED`, `PACBAKE_HOME`, `PACBAKE_PATH_PREFIX` and `PACBAKE_EXTRA_DENY_READ` so a cell can run off the Mac, and harvest now copies symlinks as links (a dangling Chrome `SingletonLock` link crashed it).
+- **Cost:** fair cell $0.982 at Bedrock global list rates. Two voided attempts (idle-watchdog cut, hung ConverseStream), smoke tests and the canary cost about $1.36 more; two blind judges on Bedrock Claude a few cents.
+
 ## 2026-11-19: the scroll-speed test no longer blocks deploys (PR #65)
 
 - **What changed:** nothing on the site. The scroll frame-budget test in `tests/perf.spec.js` times frames on the machine GitHub lends for each run, and failed about one run in ten (6 of 59 recent runs), always on a slower machine and never because of a site change. Each failure held up a deploy to wooten-labs.com or GitHub Pages until someone re-ran it. Deploys (`pages.yml` and `wooten-labs.yml`, including `dev` previews) now run every test except that one; pull requests and branch pushes still run all of them.
