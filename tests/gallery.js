@@ -4,6 +4,15 @@ const { expect } = require("@playwright/test");
 
 const META = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "entries", "meta.json"), "utf8"));
 const BY_SLUG = new Map(META.map((entry) => [entry.slug, entry]));
+const SIMILARITY = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "entries", "similarity.json"), "utf8"));
+// likeness(a, b) is the 0-100 score bench/similarity.py wrote for that pair.
+function likeness(a, b) {
+  return SIMILARITY.likeness[SIMILARITY.slugs.indexOf(a)][SIMILARITY.slugs.indexOf(b)];
+}
+// The Like… sort compares against the newest model until a visitor picks another.
+const NEWEST = META.filter((entry) => entry.released != null).reduce((newest, entry) =>
+  Date.parse(entry.released) > Date.parse(newest.released) ? entry : newest
+);
 const STUBS = [
   [/googletagmanager\.com/, "application/javascript"],
   [/fonts\.googleapis\.com/, "text/css"],
@@ -45,4 +54,4 @@ async function shownSlugs(page) {
   );
 }
 
-module.exports = { META, BY_SLUG, stubExternal, openGallery, shownSlugs };
+module.exports = { META, BY_SLUG, SIMILARITY, NEWEST, likeness, stubExternal, openGallery, shownSlugs };

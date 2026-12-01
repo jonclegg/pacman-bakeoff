@@ -7,6 +7,7 @@ const SORT_VALUE = {
   time: (entry) => entry.duration_ms,
   tokens: (entry) => entry.output_tokens ?? entry.tokens_total,
   released: (entry) => (entry.released == null ? null : Date.parse(entry.released)),
+  like: (entry) => (entry.slug === gallery.NEWEST.slug ? 101 : gallery.likeness(gallery.NEWEST.slug, entry.slug)),
 };
 
 test("gallery loads every card with no console errors", async ({ page }) => {
@@ -24,7 +25,7 @@ test("every sort option is offered", async ({ page }) => {
 });
 
 // The direction each sort chip starts in when first picked: the most useful end first.
-const DESCENDING_FIRST = { score: true, cost: false, time: false, tokens: false, released: true };
+const DESCENDING_FIRST = { score: true, cost: false, time: false, tokens: false, released: true, like: true };
 
 for (const [key, valueOf] of Object.entries(SORT_VALUE)) {
   test(`sort by ${key} starts at its most useful end and a second click reverses it`, async ({ page }) => {
@@ -180,4 +181,59 @@ test("on a phone the model name keeps the first row of the play bar", async ({ p
   expect(name.width).toBeGreaterThan(150);
   expect(stats.y).toBeGreaterThan(name.y + name.height - 1);
   expect(Math.abs(toggle.y + toggle.height / 2 - (stats.y + stats.height / 2))).toBeLessThan(12);
+});
+
+test("every card names its closest match, and clicking it sorts the gallery by likeness to that card", async ({ page }) => {
+  await gallery.openGallery(page);
+  await expect(page.locator(".cab-like-button")).toHaveCount(gallery.META.length);
+  await expect(page.locator(".like-select")).toBeHidden();
+  await expect(page.locator(".like-banner")).toBeHidden();
+
+  const entry = gallery.META.find((item) => item.slug !== gallery.NEWEST.slug);
+  const card = page.locator(".cab", { has: page.locator(`.cab-link[href="./entries/${entry.slug}.html"]`) });
+  const [best, ...rest] = gallery.SIMILARITY.entries[entry.slug].closest;
+  await expect(card.locator(".cab-like-num")).toHaveText(String(best.likeness));
+  await card.locator(".cab-like-button").click();
+
+  await expect(page.locator('[data-sort="like"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".like-select")).toBeVisible();
+  await expect(page.locator(".like-select")).toHaveValue(entry.slug);
+  await expect(page.locator(".like-banner")).toBeVisible();
+  const slugs = await gallery.shownSlugs(page);
+  expect(slugs[0]).toBe(entry.slug);
+  const likeness = slugs.slice(1).map((slug) => gallery.likeness(entry.slug, slug));
+  expect(likeness).toEqual([...likeness].sort((a, b) => b - a));
+  expect(likeness[0]).toBe(best.likeness);
+  await expect(card).toHaveClass(/is-like-anchor/);
+  await expect(card.locator(".cab-likeness")).toBeVisible();
+
+  const other = rest.at(-1).slug;
+  await page.locator(".like-select").selectOption(other);
+  await expect.poll(async () => (await gallery.shownSlugs(page))[0]).toBe(other);
+});
+
+test("DETAILS lists the five closest models, and a name opens that game", async ({ page }) => {
+  const entry = gallery.NEWEST;
+  const closest = gallery.SIMILARITY.entries[entry.slug].closest;
+  await gallery.openGallery(page, `#${entry.slug}`);
+  await page.click(".play-details-toggle");
+  const like = page.locator(".details .details-like");
+  await expect(like.locator(".like-row")).toHaveCount(5);
+  await expect(like.locator(".like-num")).toHaveText(closest.map((match) => String(match.likeness)));
+
+  await like.locator(".how-scored-toggle").click();
+  await expect(like.locator(".how-scored-tip")).toContainText(`${gallery.SIMILARITY.validation.closest_is_sibling} of ${gallery.SIMILARITY.validation.models}`);
+
+  await like.locator(".like-name").first().click();
+  await expect(page.locator(".details")).toBeHidden();
+  await expect(page).toHaveURL(new RegExp(`#${closest[0].slug.replace(/\./g, "\\.")}$`));
+});
+
+test("on a phone the Like… sort and its model picker fit the screen", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "phone layout only");
+  await gallery.openGallery(page);
+  await page.click('[data-sort="like"]');
+  await expect(page.locator(".like-select")).toBeVisible();
+  const [scrollWidth, innerWidth] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+  expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
 });

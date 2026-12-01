@@ -7,6 +7,7 @@ Usage:
 
 Reads <run_dir>/transcript.jsonl, copies <run_dir>/pacman.html (or index.html) to entries/<slug>.html,
 records its size as html_bytes, and upserts the entry into entries/meta.json. On an existing entry, score fields (and the note, unless --note) are kept.
+Then rewrites entries/similarity.json (bench/similarity.py), since every entry's closest matches can change.
 Fails loudly if the transcript has no usage record or the HTML is missing.
 """
 import argparse
@@ -15,6 +16,8 @@ import json
 import pathlib
 import shutil
 import sys
+
+import similarity
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 META = REPO / "entries" / "meta.json"
@@ -223,6 +226,7 @@ def main():
         entries.append(entry)
     META.write_text(json.dumps(entries, indent=2) + "\n")
     print(json.dumps(entry, indent=1))
+    similarity.report(similarity.write())
 
 
 if __name__ == "__main__":

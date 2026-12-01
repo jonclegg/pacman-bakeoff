@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-01: likeness between models (PR TBD)
+
+- **What changed:** every card now names the model whose game it is most like (MOST LIKE, with a 0–100 likeness). Clicking that line sorts the gallery by likeness to the card's model. A new **Like…** sort chip does the same for any model picked from a menu, defaulting to the newest model, and shows each card's likeness in a badge. The card's details (now "SCORE + LIKENESS + RUN DATA") and the play screen's DETAILS list the closest 3 and 5 models. Each row shows a likeness bar with same-company and different-company marks, CODE / STYLE / DECISIONS sub-scores, and the evidence (shared names, habits, design choices, colours). A "How measured?" note explains the method and its limits.
+- **Operator:** `bench/add_entry.py` now reruns `bench/similarity.py`, so commit `entries/similarity.json` with every new or changed entry. The tests fail if it is stale; fix that with `python3 bench/similarity.py`. Stdlib Python only, about 1 second.
+- **Cost:** none. No model calls; the gallery loads one more file (`entries/similarity.json`, 62 KB).
+
 ## 2026-12-01: add ergo-1.0 (93) and a Bedrock harness (PR #68)
 
 - **What changed:** a new card, `ergo-1.0` (Amazon Ergo, released 2026-12-01), scored 93 on v4 (8th= of 57, level with claude-sonnet-5-5 and kimi-k3.1-pro). Its harness label is new: "Bedrock (proxy) / Claude Code", and the model filter gains an Amazon group (`arcade.js` company map). Scoring docs v2/v3/v4 gain its rows and a findings row; ranks below it move down one.

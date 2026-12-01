@@ -1449,3 +1449,301 @@ html.is-playing body {
     translate: none;
   }
 }
+
+/* ---------- Likeness: MOST LIKE on cards and in details, and the Like… sort ---------- */
+
+.cab-like {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+}
+
+.cab-like-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  font: 0.76rem var(--mono);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  background: rgba(31, 229, 255, 0.05);
+  border: 1px solid rgba(31, 229, 255, 0.22);
+  border-radius: 6px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.cab-like-button:hover,
+.cab-like-button:focus-visible {
+  border-color: var(--inky);
+  box-shadow: 0 0 10px rgba(31, 229, 255, 0.35);
+  outline: none;
+}
+
+.cab-like-label {
+  font: 7px var(--pixel);
+  color: var(--inky);
+  white-space: nowrap;
+}
+
+.cab-like-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cab-like-num {
+  font: 9px var(--pixel);
+  color: var(--inky);
+}
+
+.cab-likeness {
+  display: none;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  padding: 7px 9px 6px;
+  font: 8px/1.2 var(--pixel);
+  color: #000;
+  background: var(--inky);
+  border-radius: 6px;
+  box-shadow: 0 0 14px rgba(31, 229, 255, 0.6);
+  pointer-events: none;
+}
+
+.cab-likeness b {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.is-like-sort .cab-likeness {
+  display: block;
+}
+
+.is-like-sort .cab.is-like-anchor {
+  outline: 3px solid var(--pac);
+  outline-offset: 3px;
+}
+
+.is-like-sort .cab.is-like-anchor .cab-likeness {
+  background: var(--pac);
+}
+
+.chip.is-like {
+  --c: var(--inky);
+}
+
+.like-select {
+  width: 16em;
+  max-width: 100%;
+  padding: 7px 10px;
+  font: 9px var(--pixel);
+  color: var(--inky);
+  cursor: pointer;
+  background: #000;
+  border: 2px solid color-mix(in srgb, var(--inky) 50%, transparent);
+  border-radius: 999px;
+}
+
+.like-banner {
+  /* Same left and right edges as the grid below it. */
+  margin: 30px max(var(--pad), calc((100% - var(--max)) / 2 + var(--pad))) -12px;
+  padding: 12px 16px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: rgba(31, 229, 255, 0.05);
+  border: 1px solid rgba(31, 229, 255, 0.35);
+  border-radius: 10px;
+}
+
+.like-banner strong {
+  color: var(--pac);
+}
+
+.like-section {
+  margin-bottom: 14px;
+}
+
+.details-like.like-section {
+  margin-bottom: 0;
+}
+
+.like-traits {
+  margin: 0 0 6px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.like-traits b {
+  font-weight: 400;
+  color: var(--pinky);
+}
+
+.like-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 4px;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.like-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 10px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  background: var(--muted);
+}
+
+.like-legend .is-same::before {
+  background: var(--mint);
+}
+
+.like-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.like-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px dotted #22223f;
+}
+
+.like-rank {
+  font: 8px var(--pixel);
+  color: #4a4970;
+}
+
+.like-name {
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.like-name:hover,
+.like-name:focus-visible {
+  color: var(--pac);
+  text-decoration: underline;
+}
+
+.like-company {
+  margin-left: 6px;
+  font-size: 0.7rem;
+  color: #5e5d84;
+}
+
+.like-num {
+  font: 12px var(--pixel);
+  color: var(--inky);
+}
+
+.like-bar {
+  position: relative;
+  grid-column: 2 / -1;
+  height: 8px;
+  background: #111129;
+  border-radius: 4px;
+}
+
+.like-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #1a1a9e, var(--inky));
+  border-radius: 4px;
+}
+
+.like-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--muted);
+}
+
+.like-tick.is-same {
+  background: var(--mint);
+}
+
+.like-layers {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 2px 0 0;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.like-layers .cab-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.like-layers dd {
+  margin: 0;
+  font: 0.7rem var(--mono);
+}
+
+.like-why {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.like-chip {
+  padding: 2px 6px;
+  font: 0.7rem var(--mono);
+  border: 1px solid;
+  border-radius: 4px;
+}
+
+.like-chip.is-name {
+  color: var(--pac);
+  background: rgba(255, 214, 10, 0.08);
+  border-color: rgba(255, 214, 10, 0.3);
+}
+
+.like-chip.is-trait {
+  color: var(--pinky);
+  border-color: rgba(255, 168, 240, 0.3);
+}
+
+.like-chip.is-choice {
+  color: var(--mint);
+  border-color: rgba(125, 255, 179, 0.3);
+}
+
+.like-swatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.details-like {
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 1px dotted #22223f;
+}
+
+.details-like .like-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  column-gap: 26px;
+}

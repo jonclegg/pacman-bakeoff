@@ -1,4 +1,6 @@
 const { test, expect } = require("@playwright/test");
+const { execFileSync } = require("child_process");
+const path = require("path");
 const gallery = require("./gallery");
 
 test.beforeEach(async ({ page }) => {
@@ -42,4 +44,10 @@ test("a card missing a required field or company fails validation", async ({ pag
     });
   }, gallery.META[0]);
   expect(accepted).toEqual([]);
+});
+
+test("similarity.json covers every entry and matches what bench/similarity.py computes", () => {
+  expect([...gallery.SIMILARITY.slugs].sort()).toEqual(gallery.META.map((entry) => entry.slug).sort());
+  // Exits non-zero with "run python3 bench/similarity.py" when an entry changed without a rerun.
+  execFileSync("python3", [path.join(__dirname, "..", "bench", "similarity.py"), "--check"], { stdio: "pipe" });
 });

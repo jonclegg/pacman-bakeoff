@@ -60,6 +60,7 @@ python3 bench/add_entry.py ~/.pacbake/runs/<run_name> --slug <slug> --harness <h
 - `--rates` is required for Codex and Antigravity, whose transcripts carry no cost. Claude Code and Grok Build report their own cost.
 - The note says: harness and auth, run date, which prompt, the pricing source and date, and anything odd (model remaps, orphaned runs, fallback metadata). Match the tone of existing notes.
 - Check the printed entry: cost and duration non-null, `actual` equals the served model.
+- `add_entry.py` then rewrites `entries/similarity.json` (bench/similarity.py) and prints the sibling check. Commit that file with the entry; the tests fail if it is stale. If you edit an entry's HTML by hand later, rerun `python3 bench/similarity.py`.
 
 ## 5. Deploy to dev
 
