@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
-## 2026-12-01: likeness between models (PR TBD)
+## 2026-12-01: likeness between models (PR #69)
 
 - **What changed:** every card now names the model whose game it is most like (MOST LIKE, with a 0–100 likeness). Clicking that line sorts the gallery by likeness to the card's model. A new **Like…** sort chip does the same for any model picked from a menu, defaulting to the newest model, and shows each card's likeness in a badge. The card's details (now "SCORE + LIKENESS + RUN DATA") and the play screen's DETAILS list the closest 3 and 5 models. Each row shows a likeness bar with same-company and different-company marks, CODE / STYLE / DECISIONS sub-scores, and the evidence (shared names, habits, design choices, colours). A "How measured?" note explains the method and its limits.
 - **Operator:** `bench/add_entry.py` now reruns `bench/similarity.py`, so commit `entries/similarity.json` with every new or changed entry. The tests fail if it is stale; fix that with `python3 bench/similarity.py`. Stdlib Python only, about 1 second.
