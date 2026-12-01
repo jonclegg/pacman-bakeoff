@@ -2422,5 +2422,49 @@
         "note": "arcade intro with bass, alternating waka, continuous 5-tier siren, fright/eyes, full one-shots, mute, gesture unlock, master gain"
       }
     }
+  },
+  {
+    "slug": "ergo-1.0",
+    "harness": "Bedrock (proxy) / Claude Code",
+    "run": "claude-code-bedrock__global.amazon.ergo-1.0",
+    "requested": "global.amazon.ergo-1.0",
+    "actual": "global.amazon.ergo-1.0",
+    "effort": "high",
+    "duration_ms": 708527,
+    "input_tokens": 300,
+    "cached_input_tokens": 9876766,
+    "cache_write_tokens": 185175,
+    "output_tokens": 151305,
+    "thinking_tokens": null,
+    "tokens_total": null,
+    "cost_usd": 0.98198673,
+    "html_bytes": 30916,
+    "note": "Bedrock Claude Code fair cell on release day (2026-12-01): full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in a fresh empty sandboxed git cell via bench/run_cell.py claude-code-bedrock, effort high (sent to Bedrock as reasoning.effort=high), no web tools, Claude Code 2.1.333 on a Linux box (bubblewrap sandbox; isolation canary passed all four probes). Ergo is on Amazon Bedrock only (OpenRouter's Bedrock endpoint lists no tool calling), so bench/bedrock_proxy.py translates Anthropic Messages to the Bedrock Converse API with tool use, on the global cross-Region inference profile global.amazon.ergo-1.0 (us-east-1), using short-lived STS session credentials held by the proxy. Every Claude Code model slot was global.amazon.ergo-1.0. Wall 11.8 min (708.5 s). 75 Bedrock responses, 0 errors; 80 turns (7 Write, 15 Edit, 53 Bash, 4 Read). exit 0. git status shows only pacman.html. Claude Code reported a placeholder total_cost_usd (costBasis unknown). cost_usd is the run's Bedrock usage (identical to Claude Code's result usage) at Bedrock Standard global CRIS list rates ($1.00 in, $0.03 cache read, $1.25 cache write (30 min), $3.00 out per 1M; AWS Price List API, read 2026-12-01): 300 input, 9,876,766 cache read, 185,175 cache write, 151,305 output = $0.982. Bedrock does not split out reasoning tokens; they are inside output_tokens. Two earlier attempts the same day were voided as harness faults, not model results: the first was cut by Claude Code's 10-minute stream-idle watchdog while Ergo's whole-block response was still pending, the second hung on a ConverseStream that never delivered messageStop although CloudWatch showed the invocation complete. The proxy now uses non-streaming Converse and the runner raises the idle watchdog to the cell's hour. Those attempts plus smoke tests cost about $1.36 more on Bedrock (not in cost_usd).",
+    "released": "2026-12-01",
+    "display_model": "Amazon Ergo",
+    "phase": 2,
+    "score": 93,
+    "score_notes": {
+      "controls": {
+        "mark": "ok",
+        "note": "arrows, WASD, Enter/Space/arrow/tap start, P/Esc, M, swipe + tap-pause, cornering, instant reverse, preventDefault, auto-pause on blur; restart only after game over"
+      },
+      "ghosts": {
+        "mark": "ok",
+        "note": "arcade targeting incl. Pinky/Inky up-quirk, scatter/chase waves, Elroy, tunnel slow, eyes home and revive unfrightened; timer releases; no freeze at 30\u2013240 fps (fixed 120 Hz step)"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; live pac_path_tiles 323.8, no stuck events"
+      },
+      "maze": {
+        "mark": "ok",
+        "note": "arcade 28\u00d731 walls, 0 dead ends, 0/250 unreachable, symmetric; 6 extra dots round the ghost house (246+4)"
+      },
+      "sound": {
+        "mark": "minor",
+        "note": "waka, continuous LFO siren with fright/eyes variants, eat ghost, fruit, death, extra life, mute, master gain, gesture unlock; generic arpeggio instead of the Pac-Man intro, siren follows level not dots left"
+      }
+    }
   }
 ]

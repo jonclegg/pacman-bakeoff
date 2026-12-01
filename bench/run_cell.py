@@ -9,8 +9,9 @@ import time
 import uuid
 
 REAL_HOME = pathlib.Path.home()
-PACBAKE = REAL_HOME / ".pacbake"
-SHARED = pathlib.Path("/Users/Shared/pacbake")
+PACBAKE = pathlib.Path(os.environ.get("PACBAKE_HOME", REAL_HOME / ".pacbake"))
+# Off the Mac (a Linux box or cloud VM), PACBAKE_SHARED and PACBAKE_HOME move the cells and runs.
+SHARED = pathlib.Path(os.environ.get("PACBAKE_SHARED", "/Users/Shared/pacbake"))
 CELLS_ROOT = SHARED / "cells"
 GROK_CELLS_ROOT = SHARED / "grok-cells"
 TMP_ROOT = SHARED / "tmp"
@@ -21,7 +22,9 @@ DEAD_PROXY = "http://127.0.0.1:9"
 GROK_API_HOSTS = ".grok.com,grok.com,.x.ai,x.ai"
 RUNS_ROOT = PACBAKE / "runs"
 HARNESS_CONFIG = PACBAKE / "harness-config"
-PATH = f"/opt/homebrew/bin:{REAL_HOME}/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+PATH = os.environ.get("PACBAKE_PATH_PREFIX", "") + f"/opt/homebrew/bin:{REAL_HOME}/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+# Extra read-denied roots for the sandbox off the Mac (e.g. /workspace on a shared box); the cell stays readable.
+EXTRA_DENY_READ = [p for p in os.environ.get("PACBAKE_EXTRA_DENY_READ", "").split(",") if p]
 TIMEOUT_SECONDS = 3600
 GROK_COMPAT_VENDORS = ["CLAUDE", "CODEX", "CURSOR"]
 GROK_COMPAT_SURFACES = ["SKILLS", "RULES", "AGENTS", "MCPS", "HOOKS", "SESSIONS"]
@@ -39,8 +42,8 @@ def base_env(home, cell):
     return {
         "HOME": str(home),
         "PATH": PATH,
-        "USER": os.environ["USER"],
-        "LOGNAME": os.environ["USER"],
+        "USER": os.environ.get("USER") or REAL_HOME.name,
+        "LOGNAME": os.environ.get("USER") or REAL_HOME.name,
         "TMPDIR": str(cell_tmp(cell)),
         "LANG": "en_US.UTF-8",
         "SHELL": "/bin/zsh",
@@ -73,7 +76,7 @@ def claude_settings(cell, run_dir, deny_home):
             "autoAllowBashIfSandboxed": True,
             "allowUnsandboxedCommands": False,
             "filesystem": {
-                "denyRead": [f"{deny_home}/", "/Users/Shared/pacbake/"],
+                "denyRead": [f"{deny_home}/", f"{SHARED}/"] + [f"{p.rstrip('/')}/" for p in EXTRA_DENY_READ],
                 "allowRead": [str(cell), str(cell_tmp(cell))],
                 # Linux bubblewrap re-binds allowRead paths read-only after the writable TMPDIR bind,
                 # which made Claude Code's TMPDIR (inside cell_tmp) read-only. macOS Seatbelt has no mount order.
@@ -120,7 +123,7 @@ def build_claude_gateway(model, effort, cell, run_dir, base_url, key_name, fake_
     fake_home = SHARED / fake_home_name
     fake_home.mkdir(parents=True, exist_ok=True)
     env = base_env(fake_home, cell)
-    key = (PACBAKE / "secrets" / key_name).read_text().strip()
+    key = (PACBAKE / "secrets" / key_name).read_text().strip() if key_name else "local-proxy"
     env["CLAUDE_CONFIG_DIR"] = str(fake_home / ".claude")
     env["ANTHROPIC_BASE_URL"] = base_url
     env["ANTHROPIC_AUTH_TOKEN"] = key
@@ -155,6 +158,20 @@ def build_claude_gemini(model, effort, cell, run_dir):
     return build_claude_gateway(model, effort, cell, run_dir,
                                 os.environ.get("PACBAKE_GEMINI_BASE_URL", "http://127.0.0.1:8792"),
                                 "gemini_api_key", "fakehome-claude-gemini")
+
+
+###############################################################################
+def build_claude_bedrock(model, effort, cell, run_dir):
+    """Bedrock has no Messages endpoint; bench/bedrock_proxy.py translates to Converse (default port 8793).
+    The proxy holds the AWS credentials, so Claude Code only gets a placeholder token."""
+    cmd, env, stdin_prompt = build_claude_gateway(model, effort, cell, run_dir,
+                                                  os.environ.get("PACBAKE_BEDROCK_BASE_URL", "http://127.0.0.1:8793"),
+                                                  None, "fakehome-claude-bedrock")
+    # Ergo on Bedrock sends reasoning and tool input as whole blocks, so a big Write is silent for minutes.
+    # Claude Code's 10-minute stream-idle watchdog (pings don't count) cut the first try mid-Write; give it the cell's hour.
+    env["CLAUDE_STREAM_IDLE_TIMEOUT_MS"] = str(TIMEOUT_SECONDS * 1000)
+    env["API_TIMEOUT_MS"] = str(TIMEOUT_SECONDS * 1000)
+    return cmd, env, stdin_prompt
 
 
 ###############################################################################
@@ -215,6 +232,7 @@ BUILDERS = {
     "claude-code-openrouter": build_claude_openrouter,
     "claude-code-meta": build_claude_meta,
     "claude-code-gemini": build_claude_gemini,
+    "claude-code-bedrock": build_claude_bedrock,
     "codex-chatgpt": build_codex,
     "codex-apikey": build_codex_apikey,
     "grok-build": build_grok,
@@ -240,7 +258,7 @@ def run_harness(cmd, env, stdin_prompt, cell, run_dir):
 
 ###############################################################################
 def harvest(cell, run_dir):
-    shutil.copytree(cell, run_dir / "workspace", ignore=shutil.ignore_patterns(".git"))
+    shutil.copytree(cell, run_dir / "workspace", ignore=shutil.ignore_patterns(".git"), symlinks=True)
     diff = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=cell,
                           capture_output=True, text=True).stdout
     (run_dir / "git_status.txt").write_text(diff)

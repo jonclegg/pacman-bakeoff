@@ -13,6 +13,7 @@ const HARNESS_COLORS = [
 const SVG_NS = "http://www.w3.org/2000/svg";
 const REQUIRED_FIELDS = ["slug", "harness", "display_model", "html_bytes", "released"];
 const COMPANIES = {
+  amazon: "Amazon",
   beam: "Reflection AI",
   claude: "Anthropic",
   cursor: "Cursor",
