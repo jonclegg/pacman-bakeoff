@@ -793,12 +793,6 @@ a {
   overflow-wrap: anywhere;
 }
 
-.cab-asked {
-  margin: -2px 0 0;
-  font-size: 0.78rem;
-  color: var(--dot);
-}
-
 .cab-link {
   color: inherit;
   text-decoration: none;

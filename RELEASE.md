@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-02: one card per model, at high effort (PR #71)
+
+- **What changed:** the two medium-effort duplicates are gone: claude-opus-5-5 via OpenRouter (medium, 100) and grok-4.7 (medium, 91). claude-opus-5-5 (Claude Code, high, 100) and grok-4.7 (high, 83) stay. Cards no longer show an effort tag, and the "asked …" line that told apart two cards with the same name is gone, since no two cards share a name now. Effort is still listed under Run data in DETAILS. The gallery has 55 cards. Likeness was recomputed: the sibling check is now 23 of 49 models, and Very close starts at 95.
+- **Operator:** `bench/add_entry.py` now refuses a run at any effort other than high, and the gallery refuses two cards with the same model name. Older cards from Cursor Cloud and Grok Bot, which have no effort setting, keep their unrecorded effort. The removed builds stay in git history and in `bench/scoring/` as a record.
+- **Cost:** none.
+
 ## 2026-12-02: likeness only in DETAILS, shown as levels (PR #70)
 
 - **What changed:** likeness is gone from the gallery page: no MOST LIKE line on cards, no **Like…** sort, and a card's details are back to "SCORE + RUN DATA". The play screen's DETAILS still lists the five closest models, now in one column and without the 1–5 numbers. Each row shows a level (Very close ●●●, Close ●●○, Typical ●○○) instead of a 0–100 score, one sentence on which layers agree ("Code and style alike; design choices differ"), and, when there is one, a line of evidence (names only those two games coined, a rare shared choice, or shared habits). The old score was a percentile among all pairs, so a model's best match nearly always read 85+ and looked "almost identical". The levels come from same-company pairs: Very close is closer than 9 in 10 of them (94+), Close is at least their median (73+).

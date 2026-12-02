@@ -175,6 +175,10 @@ def main():
     ap.add_argument("--rates", type=lambda s: [float(x) for x in s.split(",")])
     args = ap.parse_args()
     run_dir = args.run_dir.expanduser()
+    # Checked before anything is written, so a refused run leaves entries/ as it was.
+    effort = run_effort(run_dir)
+    if effort != "high":
+        sys.exit(f"this run used {effort} effort; the gallery takes one card per model, run at high effort")
 
     if args.harness.startswith("claude-code"):
         stats = claude_stats(run_dir, args.rates)
@@ -198,7 +202,7 @@ def main():
         "run": args.run or run_dir.name,
         "requested": requested,
         "actual": args.actual or stats.pop("actual", None) or requested,
-        "effort": run_effort(run_dir),
+        "effort": effort,
         "duration_ms": None, "input_tokens": None, "cached_input_tokens": None, "cache_write_tokens": None,
         "output_tokens": None, "thinking_tokens": None, "tokens_total": None, "cost_usd": None,
         "html_bytes": published.stat().st_size,

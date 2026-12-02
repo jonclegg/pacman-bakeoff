@@ -22,7 +22,25 @@ test("every meta.json entry has the fields the gallery requires", async ({ page 
     gallery.META
   );
   expect(problems).toEqual([]);
-  await page.evaluate((entries) => assertOneCardPerModelAndEffort(entries), gallery.META);
+  await page.evaluate((entries) => assertOneCardPerModel(entries), gallery.META);
+});
+
+test("two cards for the same model fail validation", async ({ page }) => {
+  const error = await page.evaluate((entry) => {
+    try {
+      assertOneCardPerModel([entry, { ...entry, slug: `${entry.slug}-medium`, effort: "medium" }]);
+      return null;
+    } catch (thrown) {
+      return thrown.message;
+    }
+  }, gallery.META[0]);
+  expect(error).toContain("Duplicate model");
+});
+
+test("every entry ran at high effort, or its harness has no effort setting", () => {
+  const noEffortSetting = ["Cursor Cloud", "Grok Bot"];
+  const allowed = (entry) => entry.effort === "high" || (entry.effort === null && noEffortSetting.includes(entry.harness));
+  expect(gallery.META.filter((entry) => !allowed(entry)).map((entry) => entry.slug)).toEqual([]);
 });
 
 test("a card missing a required field or company fails validation", async ({ page }) => {
