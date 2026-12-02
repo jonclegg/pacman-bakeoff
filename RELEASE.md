@@ -7,6 +7,11 @@ Newest first. Each entry: date, PR, what changed for gallery visitors, what an o
 - **What changed:** a new card, `glm-5.4` (Z.ai GLM-5.4, released 2026-12-02), scored 73 on v4 (28th= of 56, level with minimax-m3.1-flash). Its game engine and sound are close to arcade, but the maze walls are drawn at the wrong scale in any normal or HiDPI window, so Maze is major and the v3/v4 extras don't apply. Scoring docs v2/v3/v4 gain its rows and a findings row; ranks below it move down one.
 - **Operator:** `bench/add_entry.py` can now publish an OpenRouter cell that hit run_cell.py's 60-minute cap (no Claude Code result event): save OpenRouter's `GET /api/v1/generation` record for every generation id `or_proxy.py` logged as `<run_dir>/openrouter_generations.json`, and the entry's tokens and cost are their sums.
 - **Cost:** one fair cell, $3.966 on OpenRouter at Z.AI's listed rates (60 min, capped). No voided attempts. Two blind judges on Bedrock Claude a few cents.
+## 2026-12-02: the gallery no longer goes blank after a deploy (PR #72)
+
+- **What changed:** after PR #70 and #71, a browser that had visited wooten-labs.com/pacman-bench before could show the header but no cards. Its cached page and code expected the old `similarity.json` and failed on the new one. Every file is now served with `Cache-Control: no-cache`, so browsers check for a newer copy on each visit. GitHub Pages already limits caching to 10 minutes and is unchanged.
+- **Operator:** nothing. The wooten-labs.com deploy now re-uploads every file on each run (about 60 files, a few MB) so they all carry the header; `sync --delete` still removes files that were deleted.
+- **Cost:** none to speak of: one small check per file per visit, and a few MB of S3 uploads per deploy.
 
 ## 2026-12-02: one card per model, at high effort (PR #71)
 
