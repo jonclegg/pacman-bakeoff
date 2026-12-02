@@ -52,7 +52,7 @@ def claude_stats(run_dir, rates):
     """
     results = [e for e in events(run_dir / "transcript.jsonl") if e.get("type") == "result"]
     if not results:
-        sys.exit("no result event in transcript")
+        return openrouter_timeout_stats(run_dir)
     r = results[-1]
     u = r["usage"]
     models = list((r.get("modelUsage") or {}).keys())
@@ -71,6 +71,31 @@ def claude_stats(run_dir, rates):
         "output_tokens": u["output_tokens"],
         "thinking_tokens": (u.get("output_tokens_details") or {}).get("thinking_tokens"),
         "cost_usd": round(cost, 8),
+    }
+
+
+###############################################################################
+def openrouter_timeout_stats(run_dir):
+    """A cell killed at run_cell.py's 60-minute cap has no `result` event. For OpenRouter runs, price it from
+    openrouter_generations.json: OpenRouter's GET /api/v1/generation record for every generation id or_proxy.py
+    logged (the in-flight one cancelled at the kill is billed too). total_cost is what OpenRouter charged."""
+    meta = json.loads((run_dir / "meta.json").read_text()) if (run_dir / "meta.json").exists() else {}
+    gens_path = run_dir / "openrouter_generations.json"
+    if meta.get("status") != "timeout" or not gens_path.exists():
+        sys.exit("no result event in transcript")
+    gens = json.loads(gens_path.read_text())
+    prompt = sum(g["native_tokens_prompt"] for g in gens)
+    cached = sum(g.get("native_tokens_cached") or 0 for g in gens)
+    models = sorted({g["model"] for g in gens})
+    return {
+        "actual": models[0] if len(models) == 1 else None,
+        "duration_ms": wall_ms(run_dir),
+        "input_tokens": prompt - cached,
+        "cached_input_tokens": cached,
+        "cache_write_tokens": 0,
+        "output_tokens": sum(g["native_tokens_completion"] for g in gens),
+        "thinking_tokens": sum(g.get("native_tokens_reasoning") or 0 for g in gens),
+        "cost_usd": round(sum(g["total_cost"] for g in gens), 8),
     }
 
 

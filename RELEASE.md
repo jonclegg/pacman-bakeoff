@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-02: add glm-5.4 (73) (PR #PRNUM)
+
+- **What changed:** a new card, `glm-5.4` (Z.ai GLM-5.4, released 2026-12-02), scored 73 on v4 (28th= of 56, level with minimax-m3.1-flash). Its game engine and sound are close to arcade, but the maze walls are drawn at the wrong scale in any normal or HiDPI window, so Maze is major and the v3/v4 extras don't apply. Scoring docs v2/v3/v4 gain its rows and a findings row; ranks below it move down one.
+- **Operator:** `bench/add_entry.py` can now publish an OpenRouter cell that hit run_cell.py's 60-minute cap (no Claude Code result event): save OpenRouter's `GET /api/v1/generation` record for every generation id `or_proxy.py` logged as `<run_dir>/openrouter_generations.json`, and the entry's tokens and cost are their sums.
+- **Cost:** one fair cell, $3.966 on OpenRouter at Z.AI's listed rates (60 min, capped). No voided attempts. Two blind judges on Bedrock Claude a few cents.
+
 ## 2026-12-02: one card per model, at high effort (PR #71)
 
 - **What changed:** the two medium-effort duplicates are gone: claude-opus-5-5 via OpenRouter (medium, 100) and grok-4.7 (medium, 91). claude-opus-5-5 (Claude Code, high, 100) and grok-4.7 (high, 83) stay. Cards no longer show an effort tag, and the "asked …" line that told apart two cards with the same name is gone, since no two cards share a name now. Effort is still listed under Run data in DETAILS. The gallery has 55 cards. Likeness was recomputed: the sibling check is now 23 of 49 models, and Very close starts at 95.
