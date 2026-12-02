@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
-## 2026-12-02: the gallery no longer goes blank after a deploy (PR #TBD)
+## 2026-12-02: the gallery no longer goes blank after a deploy (PR #72)
 
 - **What changed:** after PR #70 and #71, a browser that had visited wooten-labs.com/pacman-bench before could show the header but no cards. Its cached page and code expected the old `similarity.json` and failed on the new one. Every file is now served with `Cache-Control: no-cache`, so browsers check for a newer copy on each visit. GitHub Pages already limits caching to 10 minutes and is unchanged.
 - **Operator:** nothing. The wooten-labs.com deploy now re-uploads every file on each run (about 60 files, a few MB) so they all carry the header; `sync --delete` still removes files that were deleted.
