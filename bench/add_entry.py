@@ -175,6 +175,10 @@ def main():
     ap.add_argument("--rates", type=lambda s: [float(x) for x in s.split(",")])
     args = ap.parse_args()
     run_dir = args.run_dir.expanduser()
+    # Checked before anything is written, so a refused run leaves entries/ as it was.
+    effort = run_effort(run_dir)
+    if effort != "high":
+        sys.exit(f"this run used {effort} effort; the gallery takes one card per model, run at high effort")
 
     if args.harness.startswith("claude-code"):
         stats = claude_stats(run_dir, args.rates)
@@ -191,9 +195,6 @@ def main():
     published = REPO / "entries" / f"{args.slug}.html"
     shutil.copy(html, published)
 
-    effort = run_effort(run_dir)
-    if effort not in ("high", None):
-        sys.exit(f"this run used {effort} effort; the gallery takes one card per model, run at high effort")
     requested = args.requested or args.display_model or args.slug
     entry = {
         "slug": args.slug,
