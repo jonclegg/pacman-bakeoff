@@ -191,6 +191,9 @@ def main():
     published = REPO / "entries" / f"{args.slug}.html"
     shutil.copy(html, published)
 
+    effort = run_effort(run_dir)
+    if effort not in ("high", None):
+        sys.exit(f"this run used {effort} effort; the gallery takes one card per model, run at high effort")
     requested = args.requested or args.display_model or args.slug
     entry = {
         "slug": args.slug,
@@ -198,7 +201,7 @@ def main():
         "run": args.run or run_dir.name,
         "requested": requested,
         "actual": args.actual or stats.pop("actual", None) or requested,
-        "effort": run_effort(run_dir),
+        "effort": effort,
         "duration_ms": None, "input_tokens": None, "cached_input_tokens": None, "cache_write_tokens": None,
         "output_tokens": None, "thinking_tokens": None, "tokens_total": None, "cost_usd": None,
         "html_bytes": published.stat().st_size,

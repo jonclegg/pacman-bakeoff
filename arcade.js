@@ -167,7 +167,7 @@ async function init() {
   if (!response.ok) throw new Error(`meta.json: HTTP ${response.status}`);
   const entries = await response.json();
   for (const entry of entries) assertEntry(entry);
-  assertOneCardPerModelAndEffort(entries);
+  assertOneCardPerModel(entries);
   for (const entry of entries) entriesBySlug.set(entry.slug, entry);
   const similarityResponse = await fetch("./entries/similarity.json");
   if (!similarityResponse.ok) throw new Error(`similarity.json: HTTP ${similarityResponse.status}`);
@@ -176,9 +176,7 @@ async function init() {
   const harnesses = [...new Set(entries.map((entry) => entry.harness))];
   const colors = new Map(harnesses.map((harness, i) => [harness, HARNESS_COLORS[i % HARNESS_COLORS.length]]));
 
-  const labels = collisionLabels(entries);
-  ui.labels = labels;
-  cards = entries.map((entry, i) => buildCard(entry, i, colors.get(entry.harness), labels.get(entry)));
+  cards = entries.map((entry, i) => buildCard(entry, i, colors.get(entry.harness)));
   ui.grid.append(...cards.map((card) => card.el));
   buildModelFilter();
   ui.modelBoxes = [...ui.modelsList.querySelectorAll("input")];
@@ -188,7 +186,7 @@ async function init() {
   if (playing) showPlay(playing.entry);
 }
 
-function buildCard(entry, index, color, asked) {
+function buildCard(entry, index, color) {
   const name = displayName(entry);
   const el = h("article", "cab");
   el.style.setProperty("--c", color);
@@ -212,8 +210,7 @@ function buildCard(entry, index, color, asked) {
 
   const link = h("a", "cab-link", name);
   link.href = entryUrl(entry);
-  const qualifier = asked ? `, ${asked}` : "";
-  link.append(h("span", "visually-hidden", ` (${entry.harness}${qualifier}, play)`));
+  link.append(h("span", "visually-hidden", ` (${entry.harness}, play)`));
   link.addEventListener("click", (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -224,11 +221,9 @@ function buildCard(entry, index, color, asked) {
 
   const body = h("div", "cab-body");
   body.append(top, title);
-  if (asked) body.append(h("p", "cab-asked", asked));
 
   const tags = h("div", "cab-tags");
   if (entry.phase != null) tags.append(h("span", "cab-tag", `PHASE ${entry.phase}`));
-  if (entry.effort) tags.append(h("span", "cab-tag", `${entry.effort} effort`));
   tags.append(h("span", "cab-tag", formatBytes(entry.html_bytes)));
 
   const details = h("details", "cab-details");
@@ -250,7 +245,7 @@ function buildCard(entry, index, color, asked) {
   }, { once: true });
   previewObserver.observe(screen);
 
-  const haystack = [name, entry.display_model, entry.requested, entry.actual, entry.harness, entry.slug, entry.run, asked]
+  const haystack = [name, entry.display_model, entry.requested, entry.actual, entry.harness, entry.slug, entry.run]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
@@ -265,12 +260,6 @@ function loadSimilarity(data, entries) {
   similarity.closest = data.closest;
   similarity.levels = data.levels;
   similarity.validation = data.validation;
-}
-
-// The card title plus the qualifier that tells apart two cards with the same title.
-function modelLabel(entry) {
-  const qualifier = ui.labels.get(entry);
-  return qualifier ? `${displayName(entry)} (${qualifier})` : displayName(entry);
 }
 
 // A level instead of the raw percentile: a model's best match is nearly always near the top of all pairs,
@@ -347,7 +336,7 @@ function likeSection(entry) {
     const target = entriesBySlug.get(match.slug);
     const row = h("li", "like-row");
     const top = h("div", "like-top");
-    const link = h("a", "like-name", modelLabel(target));
+    const link = h("a", "like-name", displayName(target));
     link.href = entryUrl(target);
     link.addEventListener("click", (event) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -373,13 +362,14 @@ function displayName(entry) {
   return name;
 }
 
-function assertOneCardPerModelAndEffort(entries) {
+// One card per model, run at high effort: a second effort or harness of the same model is noise.
+function assertOneCardPerModel(entries) {
   const seen = new Map();
   for (const entry of entries) {
-    const key = `${displayName(entry)} ${entry.effort ?? "-"} effort`;
-    const prior = seen.get(key);
-    if (prior) throw new Error(`Duplicate model ${key}: ${prior} and ${entry.slug}`);
-    seen.set(key, entry.slug);
+    const name = displayName(entry);
+    const prior = seen.get(name);
+    if (prior) throw new Error(`Duplicate model ${name}: ${prior} and ${entry.slug}`);
+    seen.set(name, entry.slug);
   }
 }
 
@@ -400,29 +390,6 @@ function assertEntry(entry) {
 
 function shortName(name) {
   return name.replace(/^[\w.-]+\//, "");
-}
-
-function collisionLabels(entries) {
-  const counts = new Map();
-  for (const entry of entries) counts.set(entry.display_model, (counts.get(entry.display_model) ?? 0) + 1);
-
-  const labels = new Map();
-  for (const entry of entries) {
-    if (counts.get(entry.display_model) < 2) continue;
-    const asked = entry.requested && shortName(entry.requested);
-    if (entry.actual && asked && asked !== shortName(entry.display_model)) labels.set(entry, `asked ${asked}`);
-  }
-
-  const stillTied = new Map();
-  for (const entry of entries) {
-    if (counts.get(entry.display_model) < 2 || labels.has(entry)) continue;
-    stillTied.set(entry.display_model, (stillTied.get(entry.display_model) ?? 0) + 1);
-  }
-  for (const entry of entries) {
-    if (labels.has(entry)) continue;
-    if ((stillTied.get(entry.display_model) ?? 0) > 1) labels.set(entry, entry.effort ? `${entry.effort} effort` : entry.slug);
-  }
-  return labels;
 }
 
 function companyOf(model) {
