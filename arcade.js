@@ -246,8 +246,13 @@ function buildCard(entry, index, color, asked) {
   const details = h("details", "cab-details");
   const panel = h("div", "cab-detail-panel");
   if (scored) panel.append(scoreWhy(entry, "card"));
-  panel.append(likeSection(entry, 3, "card"), h("p", "cab-panel-head", "RUN DATA"), statList("cab-detail-list", detailRows(entry)));
+  const runHead = h("p", "cab-panel-head", "RUN DATA");
+  panel.append(runHead, statList("cab-detail-list", detailRows(entry)));
   details.append(h("summary", "cab-details-toggle", "SCORE + LIKENESS + RUN DATA"), panel);
+  // Built on first open: 57 cards' worth of hidden lookalike lists slows scrolling on phones.
+  details.addEventListener("toggle", () => {
+    if (details.open && !panel.querySelector(".like-section")) runHead.before(likeSection(entry, 3, "card"));
+  });
 
   const best = similarity.entries[entry.slug].closest[0];
   const like = h("p", "cab-like");

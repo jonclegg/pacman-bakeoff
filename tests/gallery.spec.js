@@ -194,6 +194,11 @@ test("every card names its closest match, and clicking it sorts the gallery by l
   const card = page.locator(".cab", { has: page.locator(`.cab-link[href="./entries/${entry.slug}.html"]`) });
   const [best, ...rest] = gallery.SIMILARITY.entries[entry.slug].closest;
   await expect(card.locator(".cab-like-num")).toHaveText(String(best.likeness));
+  // The card's lookalike list is built on first open, so it costs nothing while scrolling.
+  await expect(card.locator(".like-section")).toHaveCount(0);
+  await card.locator(".cab-details-toggle").click();
+  await expect(card.locator(".like-section .like-row")).toHaveCount(3);
+  await card.locator(".cab-details-toggle").click();
   await card.locator(".cab-like-button").click();
 
   await expect(page.locator('[data-sort="like"]')).toHaveAttribute("aria-pressed", "true");
