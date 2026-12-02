@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-02: the gallery no longer goes blank after a deploy (PR #72)
+
+- **What changed:** after PR #70 and #71, a browser that had visited wooten-labs.com/pacman-bench before could show the header but no cards. Its cached page and code expected the old `similarity.json` and failed on the new one. Every file is now served with `Cache-Control: no-cache`, so browsers check for a newer copy on each visit. GitHub Pages already limits caching to 10 minutes and is unchanged.
+- **Operator:** nothing. The wooten-labs.com deploy now re-uploads every file on each run (about 60 files, a few MB) so they all carry the header; `sync --delete` still removes files that were deleted.
+- **Cost:** none to speak of: one small check per file per visit, and a few MB of S3 uploads per deploy.
+
 ## 2026-12-02: one card per model, at high effort (PR #71)
 
 - **What changed:** the two medium-effort duplicates are gone: claude-opus-5-5 via OpenRouter (medium, 100) and grok-4.7 (medium, 91). claude-opus-5-5 (Claude Code, high, 100) and grok-4.7 (high, 83) stay. Cards no longer show an effort tag, and the "asked …" line that told apart two cards with the same name is gone, since no two cards share a name now. Effort is still listed under Run data in DETAILS. The gallery has 55 cards. Likeness was recomputed: the sibling check is now 23 of 49 models, and Very close starts at 95.
