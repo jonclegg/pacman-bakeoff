@@ -2,6 +2,36 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-02: add glm-5.4 (73) (PR #73)
+
+- **What changed:** a new card, `glm-5.4` (Z.ai GLM-5.4, released 2026-12-02), scored 73 on v4 (28th= of 56, level with minimax-m3.1-flash). Its game engine and sound are close to arcade, but the maze walls are drawn at the wrong scale in any normal or HiDPI window, so Maze is major and the v3/v4 extras don't apply. Scoring docs v2/v3/v4 gain its rows and a findings row; ranks below it move down one.
+- **Operator:** `bench/add_entry.py` can now publish an OpenRouter cell that hit run_cell.py's 60-minute cap (no Claude Code result event): save OpenRouter's `GET /api/v1/generation` record for every generation id `or_proxy.py` logged as `<run_dir>/openrouter_generations.json`, and the entry's tokens and cost are their sums.
+- **Cost:** one fair cell, $3.966 on OpenRouter at Z.AI's listed rates (60 min, capped). No voided attempts. Two blind judges on Bedrock Claude a few cents.
+
+## 2026-12-02: the gallery no longer goes blank after a deploy (PR #72)
+
+- **What changed:** after PR #70 and #71, a browser that had visited wooten-labs.com/pacman-bench before could show the header but no cards. Its cached page and code expected the old `similarity.json` and failed on the new one. Every file is now served with `Cache-Control: no-cache`, so browsers check for a newer copy on each visit. GitHub Pages already limits caching to 10 minutes and is unchanged.
+- **Operator:** nothing. The wooten-labs.com deploy now re-uploads every file on each run (about 60 files, a few MB) so they all carry the header; `sync --delete` still removes files that were deleted.
+- **Cost:** none to speak of: one small check per file per visit, and a few MB of S3 uploads per deploy.
+
+## 2026-12-02: one card per model, at high effort (PR #71)
+
+- **What changed:** the two medium-effort duplicates are gone: claude-opus-5-5 via OpenRouter (medium, 100) and grok-4.7 (medium, 91). claude-opus-5-5 (Claude Code, high, 100) and grok-4.7 (high, 83) stay. Cards no longer show an effort tag, and the "asked …" line that told apart two cards with the same name is gone, since no two cards share a name now. Effort is still listed under Run data in DETAILS. The gallery has 55 cards. Likeness was recomputed: the sibling check is now 23 of 49 models, and Very close starts at 95.
+- **Operator:** `bench/add_entry.py` now refuses a run at any effort other than high, and the gallery refuses two cards with the same model name. Older cards from Cursor Cloud and Grok Bot, which have no effort setting, keep their unrecorded effort. The removed builds stay in git history and in `bench/scoring/` as a record.
+- **Cost:** none.
+
+## 2026-12-02: likeness only in DETAILS, shown as levels (PR #70)
+
+- **What changed:** likeness is gone from the gallery page: no MOST LIKE line on cards, no **Like…** sort, and a card's details are back to "SCORE + RUN DATA". The play screen's DETAILS still lists the five closest models, now in one column and without the 1–5 numbers. Each row shows a level (Very close ●●●, Close ●●○, Typical ●○○) instead of a 0–100 score, one sentence on which layers agree ("Code and style alike; design choices differ"), and, when there is one, a line of evidence (names only those two games coined, a rare shared choice, or shared habits). The old score was a percentile among all pairs, so a model's best match nearly always read 85+ and looked "almost identical". The levels come from same-company pairs: Very close is closer than 9 in 10 of them (94+), Close is at least their median (73+).
+- **Operator:** nothing new. `entries/similarity.json` is now 45 KB: it drops the full pair-by-pair matrix (only the sort used it), the colour evidence and each entry's own habits, and adds the two level cut-offs.
+- **Cost:** none.
+
+## 2026-12-01: likeness between models (PR #69)
+
+- **What changed:** every card now names the model whose game it is most like (MOST LIKE, with a 0–100 likeness). Clicking that line sorts the gallery by likeness to the card's model. A new **Like…** sort chip does the same for any model picked from a menu, defaulting to the newest model, and shows each card's likeness in a badge. The card's details (now "SCORE + LIKENESS + RUN DATA") and the play screen's DETAILS list the closest 3 and 5 models. Each row shows a likeness bar with same-company and different-company marks, CODE / STYLE / DECISIONS sub-scores, and the evidence (shared names, habits, design choices, colours). A "How measured?" note explains the method and its limits.
+- **Operator:** `bench/add_entry.py` now reruns `bench/similarity.py`, so commit `entries/similarity.json` with every new or changed entry. The tests fail if it is stale; fix that with `python3 bench/similarity.py`. Stdlib Python only, about 1 second.
+- **Cost:** none. No model calls; the gallery loads one more file (`entries/similarity.json`, 62 KB).
+
 ## 2026-12-01: add ergo-1.0 (93) and a Bedrock harness (PR #68)
 
 - **What changed:** a new card, `ergo-1.0` (Amazon Ergo, released 2026-12-01), scored 93 on v4 (8th= of 57, level with claude-sonnet-5-5 and kimi-k3.1-pro). Its harness label is new: "Bedrock (proxy) / Claude Code", and the model filter gains an Amazon group (`arcade.js` company map). Scoring docs v2/v3/v4 gain its rows and a findings row; ranks below it move down one.

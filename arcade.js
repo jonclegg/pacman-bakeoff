@@ -47,9 +47,17 @@ const SCORE_MARKS = {
 };
 const SCORE_BY = "Scored by Opus 5.5 from reviewing the live games on this site (2026-09-28), not by the models themselves. Since 2026-10-13 (v3), minor Controls and Sound issues cost less. v4 (also 2026-10-13) adds visual accuracy and arcade extras.";
 const SCORE_RUBRIC = `100 points: ${SCORE_CHECKS.map(([, label, points]) => `${label} ${points}`).join(" · ")}.`;
+const LIKE_LAYERS = [
+  ["code", "code"],
+  ["style", "style"],
+  ["decisions", "design choices"],
+];
 const SCORE_V4 = "v4, for games with no major issue: minus up to 22 for looking unlike the 1980 arcade game (maze 6 · ghosts 6 · Pac-Man 4 · HUD 4 · dots 2, judged blind from screenshots), plus up to 8 for verified arcade extras (bonus fruit 3 · attract screen 2 · pixel-art 1 · level-clear flash 1 · intermission 1). Capped at 100.";
 
 const state = { query: "", models: new Set(), sort: "score", descending: true };
+// entries/similarity.json, written by bench/similarity.py: each entry's five closest matches.
+const similarity = { closest: null, levels: null, validation: null };
+const entriesBySlug = new Map();
 const SORT_VALUE = {
   score: (entry) => entry.score,
   cost: (entry) => entry.cost_usd,
@@ -159,13 +167,16 @@ async function init() {
   if (!response.ok) throw new Error(`meta.json: HTTP ${response.status}`);
   const entries = await response.json();
   for (const entry of entries) assertEntry(entry);
-  assertOneCardPerModelAndEffort(entries);
+  assertOneCardPerModel(entries);
+  for (const entry of entries) entriesBySlug.set(entry.slug, entry);
+  const similarityResponse = await fetch("./entries/similarity.json");
+  if (!similarityResponse.ok) throw new Error(`similarity.json: HTTP ${similarityResponse.status}`);
+  loadSimilarity(await similarityResponse.json(), entries);
 
   const harnesses = [...new Set(entries.map((entry) => entry.harness))];
   const colors = new Map(harnesses.map((harness, i) => [harness, HARNESS_COLORS[i % HARNESS_COLORS.length]]));
 
-  const labels = collisionLabels(entries);
-  cards = entries.map((entry, i) => buildCard(entry, i, colors.get(entry.harness), labels.get(entry)));
+  cards = entries.map((entry, i) => buildCard(entry, i, colors.get(entry.harness)));
   ui.grid.append(...cards.map((card) => card.el));
   buildModelFilter();
   ui.modelBoxes = [...ui.modelsList.querySelectorAll("input")];
@@ -175,7 +186,7 @@ async function init() {
   if (playing) showPlay(playing.entry);
 }
 
-function buildCard(entry, index, color, asked) {
+function buildCard(entry, index, color) {
   const name = displayName(entry);
   const el = h("article", "cab");
   el.style.setProperty("--c", color);
@@ -199,8 +210,7 @@ function buildCard(entry, index, color, asked) {
 
   const link = h("a", "cab-link", name);
   link.href = entryUrl(entry);
-  const qualifier = asked ? `, ${asked}` : "";
-  link.append(h("span", "visually-hidden", ` (${entry.harness}${qualifier}, play)`));
+  link.append(h("span", "visually-hidden", ` (${entry.harness}, play)`));
   link.addEventListener("click", (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -211,11 +221,9 @@ function buildCard(entry, index, color, asked) {
 
   const body = h("div", "cab-body");
   body.append(top, title);
-  if (asked) body.append(h("p", "cab-asked", asked));
 
   const tags = h("div", "cab-tags");
   if (entry.phase != null) tags.append(h("span", "cab-tag", `PHASE ${entry.phase}`));
-  if (entry.effort) tags.append(h("span", "cab-tag", `${entry.effort} effort`));
   tags.append(h("span", "cab-tag", formatBytes(entry.html_bytes)));
 
   const details = h("details", "cab-details");
@@ -237,11 +245,112 @@ function buildCard(entry, index, color, asked) {
   }, { once: true });
   previewObserver.observe(screen);
 
-  const haystack = [name, entry.display_model, entry.requested, entry.actual, entry.harness, entry.slug, entry.run, asked]
+  const haystack = [name, entry.display_model, entry.requested, entry.actual, entry.harness, entry.slug, entry.run]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
   return { el, entry, model: name, haystack };
+}
+
+function loadSimilarity(data, entries) {
+  const slugs = entries.map((entry) => entry.slug).sort();
+  if (JSON.stringify([...data.slugs].sort()) !== JSON.stringify(slugs)) {
+    throw new Error("similarity.json does not match meta.json: run python3 bench/similarity.py");
+  }
+  similarity.closest = data.closest;
+  similarity.levels = data.levels;
+  similarity.validation = data.validation;
+}
+
+// A level instead of the raw percentile: a model's best match is nearly always near the top of all pairs,
+// so the number reads as "almost identical". The levels are set by pairs of models from one company.
+function likeLevel(likeness) {
+  const { very_close: veryClose, close } = similarity.levels;
+  if (likeness >= veryClose) return [3, "Very close"];
+  if (likeness >= close) return [2, "Close"];
+  return [1, "Typical"];
+}
+
+function likeMeter(likeness) {
+  const [dots, label] = likeLevel(likeness);
+  const meter = h("span", `like-level is-${dots}`);
+  const pips = h("span", "like-pips");
+  pips.setAttribute("aria-hidden", "true");
+  for (let i = 1; i <= 3; i++) pips.append(h("i", i <= dots ? "is-on" : ""));
+  meter.append(pips, h("span", "like-level-label", label));
+  return meter;
+}
+
+// Which of the three layers agree, in one sentence.
+function likeLayers(match) {
+  const join = (parts) => (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]);
+  const alike = LIKE_LAYERS.filter(([key]) => match[key] >= 80).map(([, label]) => label);
+  const differ = LIKE_LAYERS.filter(([key]) => match[key] < 55).map(([, label]) => label);
+  if (!alike.length) return differ.length ? `Partly alike; ${join(differ)} differ` : "Somewhat alike in everything, strongly in nothing";
+  const sentence = `${join(alike)} alike`;
+  return `${sentence[0].toUpperCase()}${sentence.slice(1)}${differ.length ? `; ${join(differ)} differ` : ""}`;
+}
+
+// The strongest piece of evidence: names only these two coined, else a rare shared choice, else shared habits.
+// Some pairs have none of these; their row shows only the layer sentence.
+function likeEvidence(match) {
+  if (match.names.length) {
+    const shown = match.names.slice(0, 3);
+    const line = h("p", "like-evidence", "Both coin ");
+    shown.forEach((name, i) => line.append(i ? ", " : "", h("code", "", name)));
+    if (match.names.length > shown.length) line.append(` +${match.names.length - shown.length}`);
+    return line;
+  }
+  if (match.choices.length) return h("p", "like-evidence", `Both: ${match.choices.slice(0, 2).join(", ")}`);
+  if (match.traits.length) return h("p", "like-evidence", `Same habits: ${match.traits.join(", ")}`);
+  return null;
+}
+
+function likeSection(entry) {
+  const { levels, validation } = similarity;
+  const section = h("section", "like-section");
+  const head = h("div", "cab-why-head");
+  head.append(h("p", "cab-panel-head", "MOST LIKE"));
+  const button = h("button", "how-scored-toggle", "How measured?");
+  button.type = "button";
+  button.setAttribute("aria-expanded", "false");
+  const tip = h("div", "how-scored-tip");
+  tip.id = `like-${entry.slug}`;
+  button.setAttribute("aria-controls", tip.id);
+  tip.append(
+    h("p", "", "Likeness compares the source of two games on three layers. Code: shared code sequences and names. Style: habits such as var or const, comments, quotes and line length. Design choices: how the maze is stored, the game loop, keys, sound, fonts and colours."),
+    h("p", "", `Very close: closer than 9 in 10 pairs of models from the same company (likeness ${levels.very_close}+). Close: at least as close as such pairs usually are (${levels.close}+). Typical: less close than most same-company pairs. Likeness is the average of the three layers, each a percentile among all pairs of games here.`),
+    h("p", "", `Check: a model's closest match comes from its own company for ${validation.closest_is_sibling} of ${validation.models} models; chance would give about ${validation.by_chance}. Most models ran in Claude Code, which pulls every game a little toward Claude's style, and each model has one game, so treat a match as a hint, not proof.`)
+  );
+  tip.hidden = true;
+  button.addEventListener("click", () => {
+    const open = tip.hidden;
+    tip.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+  });
+  head.append(button, tip);
+  section.append(head);
+
+  const list = h("ol", "like-list");
+  for (const match of similarity.closest[entry.slug]) {
+    const target = entriesBySlug.get(match.slug);
+    const row = h("li", "like-row");
+    const top = h("div", "like-top");
+    const link = h("a", "like-name", displayName(target));
+    link.href = entryUrl(target);
+    link.addEventListener("click", (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openPlay(target, link);
+    });
+    top.append(link, h("span", "like-company", companyOf(displayName(target))), likeMeter(match.likeness));
+    row.append(top, h("p", "like-layers", likeLayers(match)));
+    const evidence = likeEvidence(match);
+    if (evidence) row.append(evidence);
+    list.append(row);
+  }
+  section.append(list);
+  return section;
 }
 
 function displayName(entry) {
@@ -253,13 +362,14 @@ function displayName(entry) {
   return name;
 }
 
-function assertOneCardPerModelAndEffort(entries) {
+// One card per model, run at high effort: a second effort or harness of the same model is noise.
+function assertOneCardPerModel(entries) {
   const seen = new Map();
   for (const entry of entries) {
-    const key = `${displayName(entry)} ${entry.effort ?? "-"} effort`;
-    const prior = seen.get(key);
-    if (prior) throw new Error(`Duplicate model ${key}: ${prior} and ${entry.slug}`);
-    seen.set(key, entry.slug);
+    const name = displayName(entry);
+    const prior = seen.get(name);
+    if (prior) throw new Error(`Duplicate model ${name}: ${prior} and ${entry.slug}`);
+    seen.set(name, entry.slug);
   }
 }
 
@@ -280,29 +390,6 @@ function assertEntry(entry) {
 
 function shortName(name) {
   return name.replace(/^[\w.-]+\//, "");
-}
-
-function collisionLabels(entries) {
-  const counts = new Map();
-  for (const entry of entries) counts.set(entry.display_model, (counts.get(entry.display_model) ?? 0) + 1);
-
-  const labels = new Map();
-  for (const entry of entries) {
-    if (counts.get(entry.display_model) < 2) continue;
-    const asked = entry.requested && shortName(entry.requested);
-    if (entry.actual && asked && asked !== shortName(entry.display_model)) labels.set(entry, `asked ${asked}`);
-  }
-
-  const stillTied = new Map();
-  for (const entry of entries) {
-    if (counts.get(entry.display_model) < 2 || labels.has(entry)) continue;
-    stillTied.set(entry.display_model, (stillTied.get(entry.display_model) ?? 0) + 1);
-  }
-  for (const entry of entries) {
-    if (labels.has(entry)) continue;
-    if ((stillTied.get(entry.display_model) ?? 0) > 1) labels.set(entry, entry.effort ? `${entry.effort} effort` : entry.slug);
-  }
-  return labels;
 }
 
 function companyOf(model) {
@@ -416,7 +503,9 @@ function detailsContent(entry) {
   else score.append(h("p", "cab-panel-head", "NOT SCORED YET"));
   const run = h("div", "details-run");
   run.append(h("p", "cab-panel-head", "RUN DATA"), statList("cab-detail-list", detailRows(entry)));
-  content.append(score, run);
+  const like = likeSection(entry);
+  like.classList.add("details-like");
+  content.append(score, run, like);
   if (entry.note) {
     const notes = h("div", "details-notes");
     notes.append(h("p", "cab-panel-head", "RUN NOTES"), h("p", "", entry.note));
@@ -534,7 +623,11 @@ function bindEvents() {
   ui.detailsToggle.addEventListener("click", openDetails);
   ui.details.querySelector(".details-close").addEventListener("click", () => ui.details.close());
   // Browsers restore focus unreliably here (WebKit leaves it on the hidden close button).
-  ui.details.addEventListener("close", () => ui.detailsToggle.focus());
+  // Skip it when the close came from switching games, which already focused BACK.
+  ui.details.addEventListener("close", () => {
+    const focus = document.activeElement;
+    if (focus === document.body || ui.details.contains(focus)) ui.detailsToggle.focus();
+  });
   // A click on the dialog itself, not its box, is a click on the backdrop.
   ui.details.addEventListener("click", (event) => {
     if (event.target === ui.details) ui.details.close();
@@ -791,7 +884,8 @@ function cardFromHash() {
 }
 
 function openPlay(entry, returnEl) {
-  playReturn = returnEl;
+  // Switching games from inside the play screen keeps the gallery card Back should return to.
+  if (ui.play.hidden) playReturn = returnEl;
   history.pushState({ play: entry.slug }, "", `#${entry.slug}`);
   showPlay(entry);
 }

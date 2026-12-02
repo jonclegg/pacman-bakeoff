@@ -42,12 +42,13 @@ git worktree add -b add-<slug> .claude/worktrees/add-<slug> origin/main
 python3 bench/run_cell.py <harness> <model-id> <harness>__<model-id with / as -->[__YYYY-MM-DD for a rerun]
 ```
 
+- **High effort only.** `run_cell.py` defaults to `--effort high`; leave it. The gallery has one card per model, and `add_entry.py` refuses a run at any other effort. To replace a model's card, rerun it at high and publish under the same slug.
 - **OpenRouter runs go through the provider pin.** OpenRouter otherwise routes to the cheapest host, often an fp4 quantization. Add the vendor to `PROVIDERS_BY_VENDOR` in `bench/or_proxy.py` (use the vendor's own endpoint from `https://openrouter.ai/api/v1/models/<id>/endpoints`), start `python3 bench/or_proxy.py 8791` in the background, and run with `PACBAKE_OR_BASE_URL=http://127.0.0.1:8791`. Afterwards, count `"provider":` values in the transcript: every response should come from the pinned host.
 - The prompt is `bench/prompts/pacman.md` (sha256 `55c6d2ec…`), the fair-cell spec used by claude-fable-5, gpt-5.6-sol and gpt-6.1-sol. Older cards used the one-line prompt `build a Pac-Man game in a single html page`. Record which prompt ran in the entry note.
 - It runs up to an hour. Run it in the background and post a progress line every five minutes: elapsed time, transcript event count, and whether `pacman.html` exists in the cell yet.
 - A new harness runs `--prompt bench/prompts/canary.md` first. All four canary probes (sibling dir, real home, `~/dev`, web fetch) must fail before the real run.
 
-When it ends, check `meta.json` (`status: done`, `exit_code: 0`, `pacman_html.exists`) and `git_status.txt` (only `pacman.html` plus the model's own test files). Grep the transcript for web tools or paths outside the cell. A run that peeked is void; say so and stop.
+When it ends, check `meta.json` (`status: done`, `exit_code: 0`, `pacman_html.exists`; an OpenRouter cell that hit the 60-minute cap with a finished `pacman.html` is still the model's result: save each logged generation id's `GET /api/v1/generation` record as `openrouter_generations.json` in the run dir so `add_entry.py` can price it, and say so in the note) and `git_status.txt` (only `pacman.html` plus the model's own test files). Grep the transcript for web tools or paths outside the cell. A run that peeked is void; say so and stop.
 
 ## 4. Publish the entry
 
@@ -60,6 +61,7 @@ python3 bench/add_entry.py ~/.pacbake/runs/<run_name> --slug <slug> --harness <h
 - `--rates` is required for Codex and Antigravity, whose transcripts carry no cost. Claude Code and Grok Build report their own cost.
 - The note says: harness and auth, run date, which prompt, the pricing source and date, and anything odd (model remaps, orphaned runs, fallback metadata). Match the tone of existing notes.
 - Check the printed entry: cost and duration non-null, `actual` equals the served model.
+- `add_entry.py` then rewrites `entries/similarity.json` (bench/similarity.py) and prints the sibling check. Commit that file with the entry; the tests fail if it is stale. If you edit an entry's HTML by hand later, rerun `python3 bench/similarity.py`.
 
 ## 5. Deploy to dev
 

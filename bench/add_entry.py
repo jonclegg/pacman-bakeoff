@@ -7,6 +7,7 @@ Usage:
 
 Reads <run_dir>/transcript.jsonl, copies <run_dir>/pacman.html (or index.html) to entries/<slug>.html,
 records its size as html_bytes, and upserts the entry into entries/meta.json. On an existing entry, score fields (and the note, unless --note) are kept.
+Then rewrites entries/similarity.json (bench/similarity.py), since every entry's closest matches can change.
 Fails loudly if the transcript has no usage record or the HTML is missing.
 """
 import argparse
@@ -15,6 +16,8 @@ import json
 import pathlib
 import shutil
 import sys
+
+import similarity
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 META = REPO / "entries" / "meta.json"
@@ -49,7 +52,7 @@ def claude_stats(run_dir, rates):
     """
     results = [e for e in events(run_dir / "transcript.jsonl") if e.get("type") == "result"]
     if not results:
-        sys.exit("no result event in transcript")
+        return openrouter_timeout_stats(run_dir)
     r = results[-1]
     u = r["usage"]
     models = list((r.get("modelUsage") or {}).keys())
@@ -68,6 +71,31 @@ def claude_stats(run_dir, rates):
         "output_tokens": u["output_tokens"],
         "thinking_tokens": (u.get("output_tokens_details") or {}).get("thinking_tokens"),
         "cost_usd": round(cost, 8),
+    }
+
+
+###############################################################################
+def openrouter_timeout_stats(run_dir):
+    """A cell killed at run_cell.py's 60-minute cap has no `result` event. For OpenRouter runs, price it from
+    openrouter_generations.json: OpenRouter's GET /api/v1/generation record for every generation id or_proxy.py
+    logged (the in-flight one cancelled at the kill is billed too). total_cost is what OpenRouter charged."""
+    meta = json.loads((run_dir / "meta.json").read_text()) if (run_dir / "meta.json").exists() else {}
+    gens_path = run_dir / "openrouter_generations.json"
+    if meta.get("status") != "timeout" or not gens_path.exists():
+        sys.exit("no result event in transcript")
+    gens = json.loads(gens_path.read_text())
+    prompt = sum(g["native_tokens_prompt"] for g in gens)
+    cached = sum(g.get("native_tokens_cached") or 0 for g in gens)
+    models = sorted({g["model"] for g in gens})
+    return {
+        "actual": models[0] if len(models) == 1 else None,
+        "duration_ms": wall_ms(run_dir),
+        "input_tokens": prompt - cached,
+        "cached_input_tokens": cached,
+        "cache_write_tokens": 0,
+        "output_tokens": sum(g["native_tokens_completion"] for g in gens),
+        "thinking_tokens": sum(g.get("native_tokens_reasoning") or 0 for g in gens),
+        "cost_usd": round(sum(g["total_cost"] for g in gens), 8),
     }
 
 
@@ -172,6 +200,10 @@ def main():
     ap.add_argument("--rates", type=lambda s: [float(x) for x in s.split(",")])
     args = ap.parse_args()
     run_dir = args.run_dir.expanduser()
+    # Checked before anything is written, so a refused run leaves entries/ as it was.
+    effort = run_effort(run_dir)
+    if effort != "high":
+        sys.exit(f"this run used {effort} effort; the gallery takes one card per model, run at high effort")
 
     if args.harness.startswith("claude-code"):
         stats = claude_stats(run_dir, args.rates)
@@ -195,7 +227,7 @@ def main():
         "run": args.run or run_dir.name,
         "requested": requested,
         "actual": args.actual or stats.pop("actual", None) or requested,
-        "effort": run_effort(run_dir),
+        "effort": effort,
         "duration_ms": None, "input_tokens": None, "cached_input_tokens": None, "cache_write_tokens": None,
         "output_tokens": None, "thinking_tokens": None, "tokens_total": None, "cost_usd": None,
         "html_bytes": published.stat().st_size,
@@ -223,6 +255,7 @@ def main():
         entries.append(entry)
     META.write_text(json.dumps(entries, indent=2) + "\n")
     print(json.dumps(entry, indent=1))
+    similarity.report(similarity.write())
 
 
 if __name__ == "__main__":

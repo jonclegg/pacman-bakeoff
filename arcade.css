@@ -793,12 +793,6 @@ a {
   overflow-wrap: anywhere;
 }
 
-.cab-asked {
-  margin: -2px 0 0;
-  font-size: 0.78rem;
-  color: var(--dot);
-}
-
 .cab-link {
   color: inherit;
   text-decoration: none;
@@ -1448,4 +1442,98 @@ html.is-playing body {
   .cab:focus-within {
     translate: none;
   }
+}
+
+/* ---------- Likeness: MOST LIKE in the play screen's DETAILS ---------- */
+
+.details-like {
+  grid-column: 1 / -1;
+  max-width: 640px;
+  padding-top: 12px;
+  border-top: 1px dotted #22223f;
+}
+
+.like-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.like-row {
+  padding: 10px 0;
+  border-bottom: 1px dotted #22223f;
+}
+
+.like-row:last-child {
+  border-bottom: 0;
+}
+
+.like-top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.like-name {
+  overflow: hidden;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.like-name:hover,
+.like-name:focus-visible {
+  color: var(--pac);
+  text-decoration: underline;
+}
+
+.like-company {
+  font-size: 0.7rem;
+  color: #5e5d84;
+  white-space: nowrap;
+}
+
+.like-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font: 0.72rem var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.like-level.is-3 .like-level-label {
+  color: var(--inky);
+}
+
+.like-pips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.like-pips i {
+  width: 7px;
+  height: 7px;
+  background: #2a2950;
+  border-radius: 50%;
+}
+
+.like-pips i.is-on {
+  background: var(--inky);
+}
+
+.like-layers,
+.like-evidence {
+  margin: 3px 0 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.like-evidence code {
+  font: inherit;
+  color: var(--pac);
 }

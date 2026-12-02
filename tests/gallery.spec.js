@@ -181,3 +181,82 @@ test("on a phone the model name keeps the first row of the play bar", async ({ p
   expect(stats.y).toBeGreaterThan(name.y + name.height - 1);
   expect(Math.abs(toggle.y + toggle.height / 2 - (stats.y + stats.height / 2))).toBeLessThan(12);
 });
+
+test("likeness stays out of the gallery page: no card line, no sort, no card-panel list", async ({ page }) => {
+  await gallery.openGallery(page);
+  await expect(page.locator('[data-sort="like"]')).toHaveCount(0);
+  await expect(page.locator(".grid .like-section")).toHaveCount(0);
+  const card = page.locator(".grid .cab").first();
+  await expect(card).not.toContainText("MOST LIKE");
+  await card.locator(".cab-details-toggle").click();
+  await expect(card.locator(".cab-details-toggle")).toHaveText("SCORE + RUN DATA");
+  await expect(card.locator(".like-section")).toHaveCount(0);
+});
+
+test("DETAILS lists the five closest models as levels, not numbers, and a name opens that game", async ({ page }) => {
+  const entry = gallery.NEWEST;
+  const closest = gallery.SIMILARITY.closest[entry.slug];
+  const { very_close: veryClose, close } = gallery.SIMILARITY.levels;
+  const level = (likeness) => (likeness >= veryClose ? "Very close" : likeness >= close ? "Close" : "Typical");
+  await gallery.openGallery(page, `#${entry.slug}`);
+  await page.click(".play-details-toggle");
+  const like = page.locator(".details .details-like");
+  await expect(like.locator(".like-row")).toHaveCount(5);
+  await expect(like.locator(".like-level-label")).toHaveText(closest.map((match) => level(match.likeness)));
+  await expect(like.locator(".like-row").first()).not.toContainText(String(closest[0].likeness));
+  // Each layer sentence names exactly the layers at 80+ as alike and those under 55 as differing.
+  const sentences = await like.locator(".like-layers").allTextContents();
+  closest.forEach((match, i) => {
+    for (const [key, label] of [["code", "code"], ["style", "style"], ["decisions", "design choices"]]) {
+      const [alike, differ] = sentences[i].toLowerCase().split(";");
+      expect(alike.includes(label), `${match.slug} ${key} alike`).toBe(match[key] >= 80);
+      expect((differ ?? "").includes(label), `${match.slug} ${key} differs`).toBe(match[key] < 55);
+    }
+  });
+  const firstNames = closest[0].names.slice(0, 3);
+  if (firstNames.length) await expect(like.locator(".like-row").first().locator(".like-evidence code")).toHaveText(firstNames);
+
+  await like.locator(".how-scored-toggle").click();
+  await expect(like.locator(".how-scored-tip")).toContainText(`${gallery.SIMILARITY.validation.closest_is_sibling} of ${gallery.SIMILARITY.validation.models}`);
+
+  await like.locator(".like-name").first().click();
+  await expect(page.locator(".details")).toBeHidden();
+  await expect(page).toHaveURL(new RegExp(`#${closest[0].slug.replace(/\./g, "\\.")}$`));
+});
+
+test("on a phone every DETAILS lookalike row fits the screen", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "phone layout only");
+  // The entry whose closest matches have the longest names.
+  const longest = (slug) => Math.max(...gallery.SIMILARITY.closest[slug].map((match) => gallery.BY_SLUG.get(match.slug).display_model.length));
+  const entry = [...gallery.META].sort((a, b) => longest(b.slug) - longest(a.slug))[0];
+  await gallery.openGallery(page, `#${entry.slug}`);
+  await page.click(".play-details-toggle");
+  const rows = page.locator(".details .like-top");
+  await expect(rows).toHaveCount(5);
+  for (const row of await rows.all()) {
+    const [rowBox, levelBox] = [await row.boundingBox(), await row.locator(".like-level").boundingBox()];
+    expect(levelBox.x + levelBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width + 1);
+  }
+});
+
+test("opening a lookalike from DETAILS keeps Back returning focus to the original card", async ({ page }) => {
+  await gallery.openGallery(page);
+  const entry = gallery.NEWEST;
+  const cardLink = page.locator(`.cab-link[href="./entries/${entry.slug}.html"]`);
+  await cardLink.click();
+  await page.click(".play-details-toggle");
+  await page.locator(".details .details-like .like-name").first().click();
+  await expect(page.locator(".details")).toBeHidden();
+  await expect(page.locator(".play-back")).toBeFocused();
+
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`#${entry.slug.replace(/\./g, "\\.")}$`));
+  // Record where focus goes: a gallery preview game may take focus right after (a separate, older quirk).
+  await page.evaluate(() => {
+    window.__focused = [];
+    document.addEventListener("focusin", (event) => window.__focused.push(event.target.getAttribute("href")));
+  });
+  await page.goBack();
+  await expect(page.locator(".play")).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.__focused)).toContain(`./entries/${entry.slug}.html`);
+});
