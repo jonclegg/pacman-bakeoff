@@ -7,8 +7,10 @@ Each pair gets three scores, each a percentile among all pairs (90 = more alike 
   style      cosine over z-scored surface habits: var/let/const, arrows, comments, quotes, line shape, naming.
   decisions  weighted Jaccard over design choices: render tech, maze encoding, loop, keys, sound, fonts,
              colours. Rarer shared choices weigh more; choices only one entry makes are ignored.
-Likeness is the mean of the three. The report checks the measure: for each model with a same-company
-sibling, is its closest match a sibling? Stdlib only, deterministic, about 3 seconds.
+Likeness is the mean of the three. The gallery shows it as a level, set by pairs of models from the same
+company: very close (closer than 9 in 10 such pairs), close (at least their median), else typical.
+The report checks the measure: for each model with a same-company sibling, is its closest match a
+sibling? Stdlib only, deterministic, about 3 seconds.
 
   python3 bench/similarity.py           # rewrite entries/similarity.json and print the report
   python3 bench/similarity.py --check   # exit 1 if entries/similarity.json is out of date
@@ -268,15 +270,12 @@ def build():
             "traits": sorted(set(trait_sets[a]) & set(trait_sets[b])),
             "choices": [CHOICE_LABELS[c] for c in sorted((c for c in shared_choices if c in CHOICE_LABELS and choice_frequency[c] <= count * 0.35),
                                                          key=lambda c: (choice_frequency[c], c))[:4]],
-            "colors": [c[len("color:"):] for c in sorted((c for c in shared_choices if c.startswith("color:") and choice_frequency[c] <= 3),
-                                                         key=lambda c: (choice_frequency[c], c))[:6]],
         }
 
     as_score = lambda value: round(value * 100)
     with_sibling = [s for s in slugs if any(company(o) == company(s) for o in slugs if o != s)]
     chance = sum(sum(company(o) == company(s) for o in slugs if o != s) / (count - 1) for s in with_sibling)
     same_company = sorted(v for (a, b), v in likeness.items() if company(a) == company(b))
-    other_company = sorted(v for (a, b), v in likeness.items() if company(a) != company(b))
     return {
         "method": "bench/similarity.py",
         "validation": {
@@ -285,33 +284,29 @@ def build():
             "sibling_in_top_3": sum(any(company(b) == company(s) for b in closest(s, 3)) for s in with_sibling),
             "by_chance": round(chance),
         },
-        "scale": {
-            "same_company_median": as_score(same_company[len(same_company) // 2]),
-            "other_company_median": as_score(other_company[len(other_company) // 2]),
+        # Likeness from which a match reads as "very close" or "close".
+        "levels": {
+            "very_close": as_score(same_company[int(0.9 * (len(same_company) - 1))]),
+            "close": as_score(same_company[len(same_company) // 2]),
         },
         "slugs": slugs,
-        "likeness": [[None if a == b else as_score(likeness[(a, b)]) for b in slugs] for a in slugs],
-        "entries": {
-            slug: {
-                "traits": trait_sets[slug],
-                "closest": [
-                    {"slug": b, "likeness": as_score(likeness[(slug, b)]),
-                     **{name: as_score(layer[(slug, b)]) for name, layer in layers.items()}, **evidence(slug, b)}
-                    for b in closest(slug, NEIGHBOURS)
-                ],
-            }
+        "closest": {
+            slug: [
+                {"slug": b, "likeness": as_score(likeness[(slug, b)]),
+                 **{name: as_score(layer[(slug, b)]) for name, layer in layers.items()}, **evidence(slug, b)}
+                for b in closest(slug, NEIGHBOURS)
+            ]
             for slug in slugs
         },
     }
 
 
 def serialize(result):
-    # One line per entry and per matrix row keeps the file small and its diffs readable.
+    # One line per entry keeps the file small and its diffs readable.
     compact = lambda value: json.dumps(value, separators=(",", ":"))
-    head = ",\n".join(f" {json.dumps(key)}: {compact(result[key])}" for key in ("method", "validation", "scale", "slugs"))
-    entries = ",\n".join(f"  {json.dumps(slug)}: {compact(entry)}" for slug, entry in result["entries"].items())
-    rows = ",\n".join(f"  {compact(row)}" for row in result["likeness"])
-    return f'{{\n{head},\n "entries": {{\n{entries}\n }},\n "likeness": [\n{rows}\n ]\n}}\n'
+    head = ",\n".join(f" {json.dumps(key)}: {compact(result[key])}" for key in ("method", "validation", "levels", "slugs"))
+    entries = ",\n".join(f"  {json.dumps(slug)}: {compact(matches)}" for slug, matches in result["closest"].items())
+    return f'{{\n{head},\n "closest": {{\n{entries}\n }}\n}}\n'
 
 
 def main():
@@ -332,11 +327,11 @@ def write():
 
 
 def report(result):
-    v, s = result["validation"], result["scale"]
+    v, levels = result["validation"], result["levels"]
     print(f"wrote {OUTPUT.relative_to(REPO)} for {len(result['slugs'])} entries")
     print(f"closest match is a same-company sibling for {v['closest_is_sibling']} of {v['models']} models "
           f"({v['sibling_in_top_3']} in top 3; chance ~{v['by_chance']})")
-    print(f"median likeness: same company {s['same_company_median']}, different company {s['other_company_median']}")
+    print(f"levels: very close from {levels['very_close']}, close from {levels['close']}")
 
 
 if __name__ == "__main__":

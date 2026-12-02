@@ -10,8 +10,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap" />
-    <link rel="stylesheet" href="./arcade.css?v=23" />
-    <script src="./arcade.js?v=32" defer></script>
+    <link rel="stylesheet" href="./arcade.css?v=24" />
+    <script src="./arcade.js?v=33" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#entries">Skip to entries</a>
@@ -84,14 +84,11 @@
             <button type="button" class="chip" data-sort="time" data-label="Time" aria-pressed="false">Time</button>
             <button type="button" class="chip" data-sort="tokens" data-label="Tokens" aria-pressed="false">Tokens</button>
             <button type="button" class="chip" data-sort="released" data-label="Released" aria-pressed="false">Released</button>
-            <button type="button" class="chip is-like" data-sort="like" data-label="Like…" aria-pressed="false">Like…</button>
-            <select class="like-select" aria-label="Sort by likeness to this model" hidden></select>
           </div>
         </div>
         <p class="count" aria-live="polite"><span data-count>--</span><span class="count-word"> SHOWN</span></p>
       </div>
 
-      <p class="like-banner" hidden></p>
       <div class="grid"></div>
 
       <div class="game-over" hidden>
