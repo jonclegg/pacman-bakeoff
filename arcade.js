@@ -47,18 +47,31 @@ const SCORE_MARKS = {
 };
 const SCORE_BY = "Scored by Opus 5.5 from reviewing the live games on this site (2026-09-28), not by the models themselves. Since 2026-10-13 (v3), minor Controls and Sound issues cost less. v4 (also 2026-10-13) adds visual accuracy and arcade extras.";
 const SCORE_RUBRIC = `100 points: ${SCORE_CHECKS.map(([, label, points]) => `${label} ${points}`).join(" · ")}.`;
+const LIKE_LAYERS = [
+  ["code", "CODE"],
+  ["style", "STYLE"],
+  ["decisions", "DECISIONS"],
+];
 const SCORE_V4 = "v4, for games with no major issue: minus up to 22 for looking unlike the 1980 arcade game (maze 6 · ghosts 6 · Pac-Man 4 · HUD 4 · dots 2, judged blind from screenshots), plus up to 8 for verified arcade extras (bonus fruit 3 · attract screen 2 · pixel-art 1 · level-clear flash 1 · intermission 1). Capped at 100.";
 
-const state = { query: "", models: new Set(), sort: "score", descending: true };
+const state = { query: "", models: new Set(), sort: "score", descending: true, likeTo: null };
+// entries/similarity.json, written by bench/similarity.py; likeness.get(a).get(b) is 0-100.
+const similarity = { entries: null, likeness: new Map(), validation: null, scale: null };
+const entriesBySlug = new Map();
 const SORT_VALUE = {
   score: (entry) => entry.score,
   cost: (entry) => entry.cost_usd,
   time: (entry) => entry.duration_ms,
   tokens: (entry) => stripToken(entry).value,
   released: (entry) => (entry.released == null ? null : Date.parse(entry.released)),
+  // The model being compared against stays first in either direction.
+  like: (entry) => {
+    if (entry.slug === state.likeTo) return state.descending ? 101 : -1;
+    return similarity.likeness.get(state.likeTo).get(entry.slug);
+  },
 };
 // The direction a sort key starts in when first picked: the most useful end first.
-const SORT_DESCENDING_FIRST = { score: true, cost: false, time: false, tokens: false, released: true };
+const SORT_DESCENDING_FIRST = { score: true, cost: false, time: false, tokens: false, released: true, like: true };
 const SORT_DIR = {
   score: [
     ["↑ Low", "Lowest score first"],
@@ -79,6 +92,10 @@ const SORT_DIR = {
   released: [
     ["↑ Oldest", "Oldest release first"],
     ["↓ Newest", "Newest release first"],
+  ],
+  like: [
+    ["↑ Least", "Least alike first"],
+    ["↓ Most", "Most alike first"],
   ],
 };
 const ui = {};
@@ -137,6 +154,8 @@ async function init() {
   ui.gameOver = document.querySelector(".game-over");
   ui.sortKeys = document.querySelector(".sort-keys");
   ui.sortKeyButtons = [...ui.sortKeys.querySelectorAll("[data-sort]")];
+  ui.likeSelect = document.querySelector(".like-select");
+  ui.likeBanner = document.querySelector(".like-banner");
   ui.play = document.querySelector(".play");
   ui.playBack = document.querySelector(".play-back");
   ui.playName = document.querySelector(".play-name");
@@ -160,14 +179,20 @@ async function init() {
   const entries = await response.json();
   for (const entry of entries) assertEntry(entry);
   assertOneCardPerModelAndEffort(entries);
+  for (const entry of entries) entriesBySlug.set(entry.slug, entry);
+  const similarityResponse = await fetch("./entries/similarity.json");
+  if (!similarityResponse.ok) throw new Error(`similarity.json: HTTP ${similarityResponse.status}`);
+  loadSimilarity(await similarityResponse.json(), entries);
 
   const harnesses = [...new Set(entries.map((entry) => entry.harness))];
   const colors = new Map(harnesses.map((harness, i) => [harness, HARNESS_COLORS[i % HARNESS_COLORS.length]]));
 
   const labels = collisionLabels(entries);
+  ui.labels = labels;
   cards = entries.map((entry, i) => buildCard(entry, i, colors.get(entry.harness), labels.get(entry)));
   ui.grid.append(...cards.map((card) => card.el));
   buildModelFilter();
+  buildLikeSelect(entries);
   ui.modelBoxes = [...ui.modelsList.querySelectorAll("input")];
   bindEvents();
   applyFilters();
@@ -221,11 +246,31 @@ function buildCard(entry, index, color, asked) {
   const details = h("details", "cab-details");
   const panel = h("div", "cab-detail-panel");
   if (scored) panel.append(scoreWhy(entry, "card"));
-  panel.append(h("p", "cab-panel-head", "RUN DATA"), statList("cab-detail-list", detailRows(entry)));
-  details.append(h("summary", "cab-details-toggle", "SCORE + RUN DATA"), panel);
+  const runHead = h("p", "cab-panel-head", "RUN DATA");
+  panel.append(runHead, statList("cab-detail-list", detailRows(entry)));
+  details.append(h("summary", "cab-details-toggle", "SCORE + LIKENESS + RUN DATA"), panel);
+  // Built on first open: 57 cards' worth of hidden lookalike lists slows scrolling on phones.
+  details.addEventListener("toggle", () => {
+    if (details.open && !panel.querySelector(".like-section")) runHead.before(likeSection(entry, 3, "card"));
+  });
 
-  body.append(tags, statList("cab-stats", stripRows(entry)), details);
-  el.append(screen, body);
+  const best = similarity.entries[entry.slug].closest[0];
+  const like = h("p", "cab-like");
+  const likeButton = h("button", "cab-like-button");
+  likeButton.type = "button";
+  likeButton.setAttribute("aria-label", `Most like ${modelLabel(entriesBySlug.get(best.slug))}, likeness ${best.likeness}. Sort the gallery by likeness to ${name}.`);
+  likeButton.append(
+    h("span", "cab-like-label", "MOST LIKE"),
+    h("span", "cab-like-name", modelLabel(entriesBySlug.get(best.slug))),
+    h("span", "cab-like-num", String(best.likeness))
+  );
+  likeButton.title = `Sort the gallery by likeness to ${name}`;
+  likeButton.addEventListener("click", () => sortLikeTo(entry.slug));
+  like.append(likeButton);
+  const badge = h("span", "cab-likeness");
+
+  body.append(tags, like, statList("cab-stats", stripRows(entry)), details);
+  el.append(screen, body, badge);
   el.addEventListener("pointerenter", () => holdPreview(screen));
   el.addEventListener("pointerleave", () => releasePreview(screen));
   el.addEventListener("focusin", () => holdPreview(screen));
@@ -241,7 +286,125 @@ function buildCard(entry, index, color, asked) {
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
-  return { el, entry, model: name, haystack };
+  return { el, entry, model: name, haystack, badge };
+}
+
+function loadSimilarity(data, entries) {
+  const slugs = entries.map((entry) => entry.slug).sort();
+  if (JSON.stringify([...data.slugs].sort()) !== JSON.stringify(slugs)) {
+    throw new Error("similarity.json does not match meta.json: run python3 bench/similarity.py");
+  }
+  data.slugs.forEach((a, i) => similarity.likeness.set(a, new Map(data.slugs.map((b, j) => [b, data.likeness[i][j]]))));
+  similarity.entries = data.entries;
+  similarity.validation = data.validation;
+  similarity.scale = data.scale;
+  // Until a visitor picks one, compare against the newest model: the one people come to ask about.
+  const dated = entries.filter((entry) => entry.released != null);
+  state.likeTo = dated.reduce((newest, entry) => (Date.parse(entry.released) > Date.parse(newest.released) ? entry : newest)).slug;
+}
+
+// The card title plus the qualifier that tells apart two cards with the same title.
+function modelLabel(entry) {
+  const qualifier = ui.labels.get(entry);
+  return qualifier ? `${displayName(entry)} (${qualifier})` : displayName(entry);
+}
+
+function buildLikeSelect(entries) {
+  const sorted = [...entries].sort((a, b) => byName(modelLabel(a), modelLabel(b)));
+  for (const entry of sorted) {
+    const option = h("option", "", modelLabel(entry));
+    option.value = entry.slug;
+    ui.likeSelect.append(option);
+  }
+  ui.likeSelect.addEventListener("change", () => sortLikeTo(ui.likeSelect.value));
+}
+
+function sortLikeTo(slug) {
+  state.likeTo = slug;
+  state.sort = "like";
+  state.descending = true;
+  applyFilters();
+  ui.likeBanner.scrollIntoView({ block: "nearest", behavior: reducedMotion.matches ? "auto" : "smooth" });
+}
+
+function likeSection(entry, limit, scope) {
+  const { scale, validation } = similarity;
+  const section = h("section", "like-section");
+  const head = h("div", "cab-why-head");
+  head.append(h("p", "cab-panel-head", "MOST LIKE"));
+  const button = h("button", "how-scored-toggle", "How measured?");
+  button.type = "button";
+  button.setAttribute("aria-expanded", "false");
+  const tip = h("div", "how-scored-tip");
+  tip.id = `like-${scope}-${entry.slug}`;
+  button.setAttribute("aria-controls", tip.id);
+  tip.append(
+    h("p", "", "Likeness compares the source of two games on three layers. CODE: shared code sequences and names. STYLE: habits such as var or const, comments, quotes and line length. DECISIONS: design choices such as how the maze is stored, the game loop, keys, sound, fonts and colours."),
+    h("p", "", "Each layer is a percentile among all pairs of games here: 90 means more alike than 90% of pairs. Likeness is the average of the three."),
+    h("p", "", `Check: a model's closest match comes from its own company for ${validation.closest_is_sibling} of ${validation.models} models (${validation.sibling_in_top_3} have one in their top 3); chance would give about ${validation.by_chance}.`),
+    h("p", "", `Scale: two models from the same company typically score ${scale.same_company_median}, two from different companies ${scale.other_company_median}. Most models here ran in Claude Code, which pulls every game a little toward Claude's style. Each model has one game, so treat a single match as a hint, not proof.`)
+  );
+  tip.hidden = true;
+  button.addEventListener("click", () => {
+    const open = tip.hidden;
+    tip.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+  });
+  head.append(button, tip);
+  section.append(head);
+
+  const own = similarity.entries[entry.slug].traits;
+  if (own.length) {
+    const traits = h("p", "like-traits", "Habits: ");
+    own.forEach((trait, i) => traits.append(i ? " · " : "", h("b", "", trait)));
+    section.append(traits);
+  }
+  const legend = h("p", "like-legend");
+  legend.append(h("span", "is-same", `same company ${scale.same_company_median}`), h("span", "", `different company ${scale.other_company_median}`));
+  section.append(legend);
+
+  const list = h("ol", "like-list");
+  similarity.entries[entry.slug].closest.slice(0, limit).forEach((match, i) => {
+    const target = entriesBySlug.get(match.slug);
+    const row = h("li", "like-row");
+    const name = h("span", "like-who");
+    const link = h("a", "like-name", modelLabel(target));
+    link.href = entryUrl(target);
+    link.addEventListener("click", (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openPlay(target, link);
+    });
+    name.append(link, h("span", "like-company", companyOf(displayName(target))));
+    const bar = h("div", "like-bar");
+    bar.setAttribute("aria-hidden", "true");
+    const fill = h("i");
+    fill.style.width = `${match.likeness}%`;
+    const same = h("b", "like-tick is-same");
+    same.style.left = `${scale.same_company_median}%`;
+    const other = h("b", "like-tick");
+    other.style.left = `${scale.other_company_median}%`;
+    bar.append(fill, same, other);
+    const score = h("span", "like-num", String(match.likeness));
+    score.setAttribute("aria-label", `likeness ${match.likeness}`);
+    row.append(h("span", "like-rank", String(i + 1)), name, score, bar, statList("like-layers", LIKE_LAYERS.map(([key, label]) => [label, String(match[key])])));
+    const why = h("div", "like-why");
+    for (const shared of match.names) why.append(h("code", "like-chip is-name", shared));
+    for (const trait of match.traits) why.append(h("span", "like-chip is-trait", trait));
+    for (const choice of match.choices) why.append(h("span", "like-chip is-choice", choice));
+    for (const color of match.colors) {
+      const swatch = h("span", "like-swatch");
+      swatch.style.background = color;
+      swatch.title = `both use ${color}`;
+      swatch.setAttribute("role", "img");
+      swatch.setAttribute("aria-label", `both use colour ${color}`);
+      why.append(swatch);
+    }
+    if (why.childElementCount) row.append(why);
+    list.append(row);
+  });
+  section.append(list);
+  return section;
 }
 
 function displayName(entry) {
@@ -416,7 +579,9 @@ function detailsContent(entry) {
   else score.append(h("p", "cab-panel-head", "NOT SCORED YET"));
   const run = h("div", "details-run");
   run.append(h("p", "cab-panel-head", "RUN DATA"), statList("cab-detail-list", detailRows(entry)));
-  content.append(score, run);
+  const like = likeSection(entry, 5, "play");
+  like.classList.add("details-like");
+  content.append(score, run, like);
   if (entry.note) {
     const notes = h("div", "details-notes");
     notes.append(h("p", "cab-panel-head", "RUN NOTES"), h("p", "", entry.note));
@@ -534,7 +699,11 @@ function bindEvents() {
   ui.detailsToggle.addEventListener("click", openDetails);
   ui.details.querySelector(".details-close").addEventListener("click", () => ui.details.close());
   // Browsers restore focus unreliably here (WebKit leaves it on the hidden close button).
-  ui.details.addEventListener("close", () => ui.detailsToggle.focus());
+  // Skip it when the close came from switching games, which already focused BACK.
+  ui.details.addEventListener("close", () => {
+    const focus = document.activeElement;
+    if (focus === document.body || ui.details.contains(focus)) ui.detailsToggle.focus();
+  });
   // A click on the dialog itself, not its box, is a click on the backdrop.
   ui.details.addEventListener("click", (event) => {
     if (event.target === ui.details) ui.details.close();
@@ -615,7 +784,31 @@ function compareMetric(a, b, direction) {
   return a.index - b.index;
 }
 
+function syncLike() {
+  const on = state.sort === "like";
+  document.documentElement.classList.toggle("is-like-sort", on);
+  ui.likeSelect.hidden = !on;
+  ui.likeBanner.hidden = !on;
+  if (!on) return;
+  ui.likeSelect.value = state.likeTo;
+  const name = modelLabel(entriesBySlug.get(state.likeTo));
+  const { same_company_median: same, other_company_median: other } = similarity.scale;
+  ui.likeBanner.replaceChildren(
+    "Sorted by how alike each game's code, style and design choices are to ",
+    h("strong", "", name),
+    `. For scale, two models from the same company typically score ${same} and two from different companies ${other}.`
+  );
+  const anchorCard = cards.find((card) => card.entry.slug === state.likeTo);
+  if (anchorCard.el.hidden) ui.likeBanner.append(` ${name}'s own card is hidden by the current search or model filter.`);
+  for (const card of cards) {
+    const anchor = card.entry.slug === state.likeTo;
+    card.el.classList.toggle("is-like-anchor", anchor);
+    card.badge.replaceChildren(anchor ? h("b", "", "★") : h("b", "", String(similarity.likeness.get(state.likeTo).get(card.entry.slug))), anchor ? " THIS" : " LIKE");
+  }
+}
+
 function syncSort() {
+  syncLike();
   for (const button of ui.sortKeyButtons) {
     const key = button.dataset.sort;
     const active = key === state.sort;
@@ -791,7 +984,8 @@ function cardFromHash() {
 }
 
 function openPlay(entry, returnEl) {
-  playReturn = returnEl;
+  // Switching games from inside the play screen keeps the gallery card Back should return to.
+  if (ui.play.hidden) playReturn = returnEl;
   history.pushState({ play: entry.slug }, "", `#${entry.slug}`);
   showPlay(entry);
 }
