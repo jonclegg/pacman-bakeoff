@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-02: likeness only in DETAILS, shown as levels (PR #70)
+
+- **What changed:** likeness is gone from the gallery page: no MOST LIKE line on cards, no **Like…** sort, and a card's details are back to "SCORE + RUN DATA". The play screen's DETAILS still lists the five closest models, now in one column and without the 1–5 numbers. Each row shows a level (Very close ●●●, Close ●●○, Typical ●○○) instead of a 0–100 score, one sentence on which layers agree ("Code and style alike; design choices differ"), and, when there is one, a line of evidence (names only those two games coined, a rare shared choice, or shared habits). The old score was a percentile among all pairs, so a model's best match nearly always read 85+ and looked "almost identical". The levels come from same-company pairs: Very close is closer than 9 in 10 of them (94+), Close is at least their median (73+).
+- **Operator:** nothing new. `entries/similarity.json` is now 45 KB: it drops the full pair-by-pair matrix (only the sort used it), the colour evidence and each entry's own habits, and adds the two level cut-offs.
+- **Cost:** none.
+
 ## 2026-12-01: likeness between models (PR #69)
 
 - **What changed:** every card now names the model whose game it is most like (MOST LIKE, with a 0–100 likeness). Clicking that line sorts the gallery by likeness to the card's model. A new **Like…** sort chip does the same for any model picked from a menu, defaulting to the newest model, and shows each card's likeness in a badge. The card's details (now "SCORE + LIKENESS + RUN DATA") and the play screen's DETAILS list the closest 3 and 5 models. Each row shows a likeness bar with same-company and different-company marks, CODE / STYLE / DECISIONS sub-scores, and the evidence (shared names, habits, design choices, colours). A "How measured?" note explains the method and its limits.
