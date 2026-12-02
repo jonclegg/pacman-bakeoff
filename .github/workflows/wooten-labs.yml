@@ -41,5 +41,8 @@ jobs:
       - name: Upload and clear the CDN cache
         run: |
           set -euo pipefail
+          # no-cache: browsers check for a newer copy on every visit instead of guessing a lifetime.
+          # Without it a browser kept an old index.html and arcade.js, read the new similarity.json and drew no cards.
+          aws s3 cp stage/ s3://wooten-labs-site-423173602168/pacman-bench/ --recursive --cache-control no-cache --only-show-errors
           aws s3 sync stage/ s3://wooten-labs-site-423173602168/pacman-bench/ --delete --only-show-errors
           aws cloudfront create-invalidation --distribution-id E3NNL0QRWXIH24 --paths '/pacman-bench/*'
