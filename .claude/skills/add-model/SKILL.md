@@ -48,7 +48,7 @@ python3 bench/run_cell.py <harness> <model-id> <harness>__<model-id with / as --
 - It runs up to an hour. Run it in the background and post a progress line every five minutes: elapsed time, transcript event count, and whether `pacman.html` exists in the cell yet.
 - A new harness runs `--prompt bench/prompts/canary.md` first. All four canary probes (sibling dir, real home, `~/dev`, web fetch) must fail before the real run.
 
-When it ends, check `meta.json` (`status: done`, `exit_code: 0`, `pacman_html.exists`) and `git_status.txt` (only `pacman.html` plus the model's own test files). Grep the transcript for web tools or paths outside the cell. A run that peeked is void; say so and stop.
+When it ends, check `meta.json` (`status: done`, `exit_code: 0`, `pacman_html.exists`; an OpenRouter cell that hit the 60-minute cap with a finished `pacman.html` is still the model's result: save each logged generation id's `GET /api/v1/generation` record as `openrouter_generations.json` in the run dir so `add_entry.py` can price it, and say so in the note) and `git_status.txt` (only `pacman.html` plus the model's own test files). Grep the transcript for web tools or paths outside the cell. A run that peeked is void; say so and stop.
 
 ## 4. Publish the entry
 
