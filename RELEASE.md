@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
-## 2026-12-02: one card per model, at high effort (PR #PR)
+## 2026-12-02: one card per model, at high effort (PR #71)
 
 - **What changed:** the two medium-effort duplicates are gone: claude-opus-5-5 via OpenRouter (medium, 100) and grok-4.7 (medium, 91). claude-opus-5-5 (Claude Code, high, 100) and grok-4.7 (high, 83) stay. Cards no longer show an effort tag, and the "asked …" line that told apart two cards with the same name is gone, since no two cards share a name now. Effort is still listed under Run data in DETAILS. The gallery has 55 cards. Likeness was recomputed: the sibling check is now 23 of 49 models, and Very close starts at 95.
 - **Operator:** `bench/add_entry.py` now refuses a run at any effort other than high, and the gallery refuses two cards with the same model name. Harnesses with no effort setting (Cursor Cloud, Grok Bot) are unaffected. The removed builds stay in git history and in `bench/scoring/` as a record.
