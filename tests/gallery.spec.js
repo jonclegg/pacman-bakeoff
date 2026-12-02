@@ -203,8 +203,18 @@ test("DETAILS lists the five closest models as levels, not numbers, and a name o
   const like = page.locator(".details .details-like");
   await expect(like.locator(".like-row")).toHaveCount(5);
   await expect(like.locator(".like-level-label")).toHaveText(closest.map((match) => level(match.likeness)));
-  await expect(like.locator(".like-level").first()).toHaveAttribute("title", `More alike than ${closest[0].likeness}% of all pairs of games here`);
-  await expect(like.locator(".like-layers")).toHaveCount(5);
+  await expect(like.locator(".like-row").first()).not.toContainText(String(closest[0].likeness));
+  // Each layer sentence names exactly the layers at 80+ as alike and those under 55 as differing.
+  const sentences = await like.locator(".like-layers").allTextContents();
+  closest.forEach((match, i) => {
+    for (const [key, label] of [["code", "code"], ["style", "style"], ["decisions", "design choices"]]) {
+      const [alike, differ] = sentences[i].toLowerCase().split(";");
+      expect(alike.includes(label), `${match.slug} ${key} alike`).toBe(match[key] >= 80);
+      expect((differ ?? "").includes(label), `${match.slug} ${key} differs`).toBe(match[key] < 55);
+    }
+  });
+  const firstNames = closest[0].names.slice(0, 3);
+  if (firstNames.length) await expect(like.locator(".like-row").first().locator(".like-evidence code")).toHaveText(firstNames);
 
   await like.locator(".how-scored-toggle").click();
   await expect(like.locator(".how-scored-tip")).toContainText(`${gallery.SIMILARITY.validation.closest_is_sibling} of ${gallery.SIMILARITY.validation.models}`);
@@ -212,6 +222,21 @@ test("DETAILS lists the five closest models as levels, not numbers, and a name o
   await like.locator(".like-name").first().click();
   await expect(page.locator(".details")).toBeHidden();
   await expect(page).toHaveURL(new RegExp(`#${closest[0].slug.replace(/\./g, "\\.")}$`));
+});
+
+test("on a phone every DETAILS lookalike row fits the screen", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "phone layout only");
+  // The entry whose closest matches have the longest names.
+  const longest = (slug) => Math.max(...gallery.SIMILARITY.closest[slug].map((match) => gallery.BY_SLUG.get(match.slug).display_model.length));
+  const entry = [...gallery.META].sort((a, b) => longest(b.slug) - longest(a.slug))[0];
+  await gallery.openGallery(page, `#${entry.slug}`);
+  await page.click(".play-details-toggle");
+  const rows = page.locator(".details .like-top");
+  await expect(rows).toHaveCount(5);
+  for (const row of await rows.all()) {
+    const [rowBox, levelBox] = [await row.boundingBox(), await row.locator(".like-level").boundingBox()];
+    expect(levelBox.x + levelBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width + 1);
+  }
 });
 
 test("opening a lookalike from DETAILS keeps Back returning focus to the original card", async ({ page }) => {

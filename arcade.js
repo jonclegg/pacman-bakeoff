@@ -285,7 +285,6 @@ function likeLevel(likeness) {
 function likeMeter(likeness) {
   const [dots, label] = likeLevel(likeness);
   const meter = h("span", `like-level is-${dots}`);
-  meter.title = `More alike than ${likeness}% of all pairs of games here`;
   const pips = h("span", "like-pips");
   pips.setAttribute("aria-hidden", "true");
   for (let i = 1; i <= 3; i++) pips.append(h("i", i <= dots ? "is-on" : ""));
@@ -298,12 +297,13 @@ function likeLayers(match) {
   const join = (parts) => (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]);
   const alike = LIKE_LAYERS.filter(([key]) => match[key] >= 80).map(([, label]) => label);
   const differ = LIKE_LAYERS.filter(([key]) => match[key] < 55).map(([, label]) => label);
-  if (!alike.length) return "Somewhat alike in everything, strongly in nothing";
+  if (!alike.length) return differ.length ? `Partly alike; ${join(differ)} differ` : "Somewhat alike in everything, strongly in nothing";
   const sentence = `${join(alike)} alike`;
   return `${sentence[0].toUpperCase()}${sentence.slice(1)}${differ.length ? `; ${join(differ)} differ` : ""}`;
 }
 
 // The strongest piece of evidence: names only these two coined, else a rare shared choice, else shared habits.
+// Some pairs have none of these; their row shows only the layer sentence.
 function likeEvidence(match) {
   if (match.names.length) {
     const shown = match.names.slice(0, 3);
@@ -330,7 +330,7 @@ function likeSection(entry) {
   button.setAttribute("aria-controls", tip.id);
   tip.append(
     h("p", "", "Likeness compares the source of two games on three layers. Code: shared code sequences and names. Style: habits such as var or const, comments, quotes and line length. Design choices: how the maze is stored, the game loop, keys, sound, fonts and colours."),
-    h("p", "", `Very close: closer than 9 in 10 pairs of models from the same company (likeness ${levels.very_close}+). Close: at least as close as such pairs usually are (${levels.close}+). Typical: about as close as two unrelated models. Likeness is the average of the three layers, each a percentile among all pairs of games here.`),
+    h("p", "", `Very close: closer than 9 in 10 pairs of models from the same company (likeness ${levels.very_close}+). Close: at least as close as such pairs usually are (${levels.close}+). Typical: less close than most same-company pairs. Likeness is the average of the three layers, each a percentile among all pairs of games here.`),
     h("p", "", `Check: a model's closest match comes from its own company for ${validation.closest_is_sibling} of ${validation.models} models; chance would give about ${validation.by_chance}. Most models ran in Claude Code, which pulls every game a little toward Claude's style, and each model has one game, so treat a match as a hint, not proof.`)
   );
   tip.hidden = true;
