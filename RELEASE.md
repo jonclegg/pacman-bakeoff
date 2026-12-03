@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-03: add minimax-m4 (100) (PR #PRNUM)
+
+- **What changed:** a new card, `minimax-m4` (MiniMax M4, released 2026-12-03), scored 100 on v4 (1st= of 57, level with claude-opus-5-5 and claude-fable-5). It is the exact arcade maze drawn as the arcade double outline, with arcade ghost targeting, dot-count releases, fruit, a ghost roster title with an animated chase, a level-clear flash and a bitmap HUD font. Its one mark is Sound minor (generic intro, siren follows the level). v3 98, then 98 - 1 + 7 = 104 capped at 100. Scoring docs v2/v3/v4 gain its rows and a findings row; ranks below it move down one.
+- **Operator:** none for the site. For cells that run a browser, note that `bench/run_cell.py` harvest() crashes on Chrome's `SingletonSocket` files left in the cell (copytree cannot copy sockets), after the run has finished; harvest by hand with the same fields (pacman.html, git_status.txt, meta.json, workspace without sockets) and keep the cell until you have.
+- **Cost:** one fair cell, $1.4287 on OpenRouter at Minimax's listed rates (68 min of wall clock; run_cell's 3,600 s timer fired late). No voided attempts. Two blind judges on Bedrock Claude a few cents.
+
 ## 2026-12-02: add glm-5.4 (73) (PR #73)
 
 - **What changed:** a new card, `glm-5.4` (Z.ai GLM-5.4, released 2026-12-02), scored 73 on v4 (28th= of 56, level with minimax-m3.1-flash). Its game engine and sound are close to arcade, but the maze walls are drawn at the wrong scale in any normal or HiDPI window, so Maze is major and the v3/v4 extras don't apply. Scoring docs v2/v3/v4 gain its rows and a findings row; ranks below it move down one.

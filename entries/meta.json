@@ -2422,5 +2422,49 @@
         "note": "master gain, gesture unlock, arcade intro with bass, alternating waka, siren rising in 5 steps with dots eaten, fright and eyes loops, eat ghost, fruit, extra life, death, mute"
       }
     }
+  },
+  {
+    "slug": "minimax-m4",
+    "harness": "OpenRouter / Claude Code",
+    "run": "claude-code-openrouter__minimax__minimax-m4",
+    "requested": "minimax/minimax-m4",
+    "actual": "minimax/minimax-m4-20261203",
+    "effort": "high",
+    "duration_ms": 4077500,
+    "input_tokens": 205806,
+    "cached_input_tokens": 11367324,
+    "cache_write_tokens": 0,
+    "output_tokens": 224410,
+    "thinking_tokens": 160496,
+    "tokens_total": null,
+    "cost_usd": 1.428682,
+    "html_bytes": 53877,
+    "note": "OpenRouter Claude Code fair cell on release day (2026-12-03): full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in a fresh empty sandboxed git cell via bench/run_cell.py claude-code-openrouter, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, 60-minute timer, no web tools, Claude Code 2.1.333 on a Linux box (bubblewrap sandbox, the same box and isolation as ergo-1.0 and glm-5.4). MiniMax M4 on OpenRouter minimax/minimax-m4 (served as minimax/minimax-m4-20261203, 1,000,000 context, quantization listed as unknown), pinned by bench/or_proxy.py to the existing minimax pin (Minimax only; fallbacks off); all 63 generations and all 165 assistant events report provider Minimax. Every request carried thinking adaptive with output_config.effort high and max_tokens 128000. The cell ran until run_cell.py's 3,600 s timer killed it (status timeout, exit -9); that was 4,077.5 s of wall clock by the transcript timestamps (13:49:59 to 14:57:56 CT), so the timer apparently did not tick while the box was paused (the launching session was interrupted twice). duration_ms is the wall-clock figure. pacman.html (53,877 bytes, last written 14:47) was complete and is the harvested file; the model was still testing at the kill. Unlike glm-5.4, headless Chrome worked in the sandbox: the model drove it over CDP for screenshots, key-event playthroughs and layout checks, and wrote its own Node simulation and bot scripts (80 tool calls: 39 Bash, 36 Read, 4 Edit, 1 Write). run_cell.py's harvest() then crashed on Chrome SingletonSocket files left in the cell, so the run directory was harvested by hand with the same fields (pacman.html, git_status.txt, meta.json, workspace without sockets and Chrome profiles); git status shows only pacman.html and the model's own _dev/ test files. No web tools, no web fetch, and no read outside the cell. A capped cell has no Claude Code result event, so cost and tokens are the sum of OpenRouter's GET /api/v1/generation records for the 63 generation ids the proxy logged (bench/add_entry.py prices a timed-out OpenRouter cell from openrouter_generations.json), including the in-flight generation at the kill ($0.101, billed): 205,806 uncached input, 11,367,324 cache read, 0 cache write (Minimax lists no cache-write price), 224,410 output (160,496 reasoning) = $1.4287. That equals OpenRouter's listed Minimax rates of $0.80 input, $0.05 cache read and $3.10 output per 1M (openrouter.ai/api/v1/models/minimax/minimax-m4/endpoints, read 2026-12-03) and the OpenRouter key's usage meter, which moved $1.4287 over the run. One attempt, no voided attempts, no smoke tests or canary on this key.",
+    "released": "2026-12-03",
+    "display_model": "MiniMax M4",
+    "phase": 2,
+    "score": 100,
+    "score_notes": {
+      "controls": {
+        "mark": "ok",
+        "note": "arrows, WASD, Enter/Space/arrow/tap/click start, P/Esc, M, swipe, key-repeat filter, preventDefault, newest-key-wins with a one-key 0.5 s buffer, cornering, instant reverse, auto-pause on blur; restart only after game over"
+      },
+      "ghosts": {
+        "mark": "ok",
+        "note": "arcade targeting incl. Pinky/Inky up-quirk and no-up tiles, 7/20/7/20/5/20/5 waves, Elroy, dot-count releases plus 4 s idle release, fright reversal, eyes home and revive, no re-eat, tunnel slow; no freeze at 30\u2013240 fps"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; live pac_path_tiles 217.6, no stuck events; Pac-Man only waits at walls for a valid key"
+      },
+      "maze": {
+        "mark": "ok",
+        "note": "exact arcade 28\u00d731 (240+4 dots), 0 dead ends, 0/244 unreachable, symmetric, drawn as the arcade double outline at every window size and DPR tested"
+      },
+      "sound": {
+        "mark": "minor",
+        "note": "waka, continuous siren, fright loop, eat ghost, fruit, extra life, death, level clear, mute, master gain, gesture unlock; generic arpeggio instead of the Pac-Man intro, siren follows level not dots eaten, no eyes loop"
+      }
+    }
   }
 ]
