@@ -1,8 +1,9 @@
-"""Apply the v5 rule (bench/scoring/v5.md) to the v4 judge marks and the measured checks.
+"""Apply the v5 rule (bench/scoring/v5.md) to the judge marks and the measured checks.
 
 Usage: python3 bench/scoring/rescore_v5.py FIT_JSON [--write]
 
-FIT_JSON is what bench/playtest/fit.py wrote. Prints one Markdown row per card (v4, the
+FIT_JSON is what bench/playtest/fit.py wrote. Judge marks come from bench/scoring/v5_judges.json for
+the cards re-judged the v5 way, and from the v4 findings table for the rest. Prints one Markdown row per card (v4, the
 measured fits, the floors they set, v5) in v5 rank order. With --write it sets `score` in
 entries/meta.json for every card the rule applies to.
 """
@@ -13,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 V4 = (ROOT / "bench/scoring/v4.md").read_text()
 MEASURED = json.loads(Path(sys.argv[1]).read_text())
 WRITE = "--write" in sys.argv[2:]
+# slug: {"V1".."V5": "judge1/judge2" marks as in v4.md (ok, mi, MA), "retro": "yes/no"}
+REJUDGED = json.loads((ROOT / "bench/scoring/v5_judges.json").read_text())
 
 COST = {"V1": (3, 6), "V2": (3, 6), "V3": (2, 4), "V4": (1, 2), "V5": (2, 4)}
 PACMAN_FIT = (1.0, 1.15)     # minor above the first, major above the second
@@ -78,13 +81,17 @@ def main():
         if not applied or not marks or not measured.get("measured"):
             lines.append((v4, name, v4, measured, None, "rule not applied" if not applied else "not measured"))
             continue
+        bonus = int(result[4].strip("+()"))
+        if name in REJUDGED:
+            # B3 needs both judges' yes; swap v4's B3 point for the re-judge's.
+            bonus += (REJUDGED[name]["retro"] == "yes/yes") - (marks[9] == "yes/yes")
+            marks = [marks[0]] + [REJUDGED[name][check] for check in COST] + marks[6:]
         judges = {check: judged(marks[i], check) for i, check in enumerate(COST, start=1)}
         floors = {
             "V2": max(floor(measured["ghost_fit"], GHOST_FIT, "V2"), small(measured["ghost_tiles"], "V2")),
             "V3": max(floor(measured["pacman_fit"], PACMAN_FIT, "V3"), small(measured["pacman_tiles"], "V3")),
         }
         visual = sum(max(judges[c], floors.get(c, 0)) for c in COST)
-        bonus = int(result[4].strip("+()"))
         v5 = min(100, int(v3 - visual + bonus + 0.5))
         lines.append((v5, name, v4, measured, (visual, floors, bonus), None))
     lines.sort(key=lambda line: -line[0])

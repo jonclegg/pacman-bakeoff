@@ -1250,7 +1250,7 @@
     "display_model": "claude-fable-5",
     "phase": 1,
     "input_tokens": 80,
-    "score": 90,
+    "score": 89,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -1471,7 +1471,7 @@
     "released": "2026-10-08",
     "display_model": "Grok Bot 10/8/2026",
     "phase": 4,
-    "score": 91,
+    "score": 93,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2091,7 +2091,7 @@
     "released": "2026-11-10",
     "display_model": "Gemini 4 Carbon",
     "phase": 3,
-    "score": 98,
+    "score": 99,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -2355,7 +2355,7 @@
     "released": "2026-12-01",
     "display_model": "Amazon Ergo",
     "phase": 2,
-    "score": 88,
+    "score": 89,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -2443,7 +2443,7 @@
     "released": "2026-12-03",
     "display_model": "MiniMax M4",
     "phase": 2,
-    "score": 94,
+    "score": 86,
     "score_notes": {
       "controls": {
         "mark": "ok",
