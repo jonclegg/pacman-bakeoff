@@ -26,6 +26,7 @@ const COMPANIES = {
   mercury: "Inception",
   minimax: "MiniMax",
   mistral: "Mistral AI",
+  prelude: "OpenEuroLLM",
   muse: "Meta",
   qwen: "Alibaba",
   recursive: "Recursive",

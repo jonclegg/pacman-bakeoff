@@ -2466,5 +2466,50 @@
         "note": "waka, continuous siren, fright loop, eat ghost, fruit, extra life, death, level clear, mute, master gain, gesture unlock; generic arpeggio instead of the Pac-Man intro, siren follows level not dots eaten, no eyes loop"
       }
     }
+  },
+  {
+    "slug": "prelude-9b-base",
+    "harness": "NON-STANDARD: self-hosted vLLM / completion harness (base model, best-of-N)",
+    "run": "prelude-9b-base__vllm-completion__2026-12-03",
+    "requested": "openeurollm/prelude-base",
+    "actual": "openeurollm/prelude-base@main (FP8 online quant)",
+    "effort": "high",
+    "duration_ms": 2460000,
+    "input_tokens": 21563,
+    "cached_input_tokens": 0,
+    "cache_write_tokens": 0,
+    "output_tokens": 212113,
+    "thinking_tokens": 0,
+    "tokens_total": null,
+    "cost_usd": 0.915,
+    "html_bytes": 6411,
+    "note": "NON-STANDARD CARD: base model, completion harness, not comparable to the agentic cells. Prelude 9B (OpenEuroLLM, Apache 2.0, released 2026-12-02 per openeurollm.eu/blog/prelude-announcement) is base-only: no chat template, no instruction tuning, no tool calls, so no agent harness can drive it. Run 2026-12-03 on Jon's yes: openeurollm/prelude-base @ main (the released 256k-context base; the post-anneal branch's config is 4,096-token, too short for a whole game) served by vLLM 0.34.0 /v1/completions on one on-demand AWS g6.2xlarge (NVIDIA L4 24GB, us-east-1; spot quota was 0) with FP8 online weight quantization, bf16 KV cache, max_model_len 16,384. Prompt: the fair-cell spec bench/prompts/pacman.md (sha256 55c6d2ec) verbatim inside an HTML comment at the top of pacman.html, then the start of the file (doctype, head, title, <style>); variant B continued the prefix through a black-background style, </head><body><canvas id=\"game\"></canvas><script>. The model completed the file with stop sequence </html>, top_p 0.95, no few-shot, no edits by anyone. Best-of-N: 33 completion requests (1 probe, 8 + 4 variant A, 8 + 8 variant B, temperatures 0.2-0.9, repetition penalty 1.0-1.1, max_tokens 7,000-15,000); 5 were aborted while looping and 8 more were lost when the SSH tunnel dropped long responses (the harness then ran on the instance). Most samples were a stub loading an external pacman.js, threw on load, or looped until the token cap. The card is sample b5 (variant B, temperature 0.8, seed 25, 1,863 completion tokens, 88 s): the only one that loads without errors and responds to the arrow keys. Tokens are vLLM's /metrics totals for every request (21,563 prompt, 212,113 generated; no prompt caching billed, so cache read/write 0, no reasoning). Cost is the AWS bill for the GPU, not tokens: 55.1 min of g6.2xlarge at $0.9776/h on-demand ($0.90) plus the 150 GB gp3 root volume (~$0.02) = ~$0.92. Time is the generation phase wall clock (first to last request, about 41 min). The effort field reads high only because the gallery validator requires it; a base model has no effort setting.",
+    "released": "2026-12-02",
+    "display_model": "openeurollm/prelude-9b-base",
+    "phase": 2,
+    "score": 3,
+    "score_summary": "Non-standard: base model, completion harness, not comparable to agentic cells",
+    "score_notes": {
+      "controls": {
+        "mark": "major",
+        "note": "arrows and WASD step Pac-Man one tile per keydown (no held movement, no buffered turns); P resets instead of pausing; no start, game-over or restart state"
+      },
+      "ghosts": {
+        "mark": "major",
+        "note": "four blue squares sweep the grid row by row about 2 tiles per frame, straight through walls; no targeting, house, frightened mode or collision, so nothing can kill or be eaten"
+      },
+      "stuck": {
+        "mark": "minor",
+        "note": "never enters a wall (moves are checked against the grid), but only moves when a key is pressed; the playtest tracker never found the red 10 px Pac-Man"
+      },
+      "maze": {
+        "mark": "major",
+        "note": "a 10x11 toy grid of white corridor cells drawn 10 px each in the top-left corner; no pellets, power pellets, tunnel or ghost house; nothing to eat, so no level can be cleared"
+      },
+      "sound": {
+        "mark": "major",
+        "note": "none"
+      }
+    }
   }
 ]
