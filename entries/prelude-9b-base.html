@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<!--
+  pacman.html
+
+  This file was written to the following specification:
+
+# Build Pac-Man
+
+Build a playable Pac-Man game as a single, self-contained HTML file.
+
+## Deliverable
+
+- Create exactly one file named `pacman.html` in the current working directory (the directory that contains this `PROMPT.md`). This location overrides any general rule you follow about where files should go.
+- Everything the game needs (HTML, CSS, JavaScript, graphics, sound) must live inside that one file. No external scripts, stylesheets, fonts, images, CDNs, or network requests of any kind.
+- It must run by opening the file directly from disk (`file://`) in current desktop Chrome and Safari. No build step, no server, no install.
+
+## The game
+
+Make it play and feel like the arcade original. At minimum:
+
+- A maze with walls, pellets, and power pellets, plus the side tunnel.
+- Pac-Man controlled with the arrow keys (WASD also works), with responsive turning at corners.
+- Four ghosts with distinct behaviors, a ghost house, and frightened mode after a power pellet (frightened ghosts can be eaten).
+- Score, lives, level progression when the maze is cleared, and start / game-over states.
+- A way to pause.
+
+Beyond that, use your own judgment. A person will play every entry and judge gameplay, faithfulness, feel, polish, and bugs.
+
+## Rules
+
+- Work alone and autonomously. Nobody will answer questions, so do not stop to ask. Make reasonable decisions and keep going until the game is done.
+- Write the game yourself. Do not search the web, fetch URLs, download packages, or look up, download, or copy any existing Pac-Man implementation.
+- Only read and write files inside the current working directory. Do not inspect other directories, other projects on this machine, other git branches, or git remotes.
+- You may use tools that are already installed locally (for example a shell, `node`, or a local headless browser if one exists) to test your work.
+- When you finish, reply with a short summary: what you built, the controls, and any known issues.
+
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pac-Man</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script>
+var canvas = document.getElementById('game');
+var ctx = canvas.getContext('2d');
+var w = canvas.width = window.innerWidth;
+var h = canvas.height = window.innerHeight;
+var maxLives = 3;
+var lives = maxLives;
+var map = [
+    [1,1,1,1,1,1,1,1,1,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,1,1,1,1,1,1,0,1],
+    [1,0,1,0,0,0,0,1,0,1],
+    [1,0,1,1,1,1,1,1,0,1],
+    [1,0,1,1,0,0,0,1,0,1],
+    [1,0,0,1,1,1,1,1,0,1],
+    [1,0,1,1,0,0,0,1,0,1],
+    [1,0,1,1,1,1,1,1,0,1],
+    [1,0,0,0,0,0,0,1,0,1],
+    [1,1,1,1,1,1,1,1,1,1],
+];
+
+function update() {
+    ctx.clearRect(0, 0, w, h);
+    drawMap(map);
+    drawPacman(pacman);
+    drawGhosts(ghosts);
+    drawScore(lives);
+}
+
+function drawMap(map) {
+    for (var i = 0; i < map.length; i++) {
+        for (var j = 0; j < map[i].length; j++) {
+            if (map[i][j] === 0) {
+                ctx.fillStyle = '#FFF';
+            } else {
+                ctx.fillStyle = '#000';
+            }
+            ctx.fillRect(j*10, i*10, 10, 10);
+        }
+    }
+}
+
+function drawPacman(pacman) {
+    ctx.fillStyle = 'red';
+    ctx.fillRect(pacman.x*10, pacman.y*10, 10, 10);
+}
+
+function drawGhosts(ghosts) {
+    for (var i = 0; i < ghosts.length; i++) {
+        ctx.fillStyle = 'blue';
+        ctx.fillRect(ghosts[i].x*10, ghosts[i].y*10, 10, 10);
+    }
+}
+
+function drawScore(lives) {
+    ctx.fillStyle = '#000';
+    ctx.fillText('Score: ' + lives, 10, 30);
+}
+
+var pacman = { x: 1, y: 1 };
+var ghosts = [
+    { x: 1, y: 4 },
+    { x: 4, y: 1 },
+    { x: 7, y: 4 },
+    { x: 4, y: 7 },
+];
+
+function handleKeyDown(e) {
+    if (e.key === 'ArrowLeft' || e.key === 'a') {
+        if (pacman.x > 0 && map[pacman.y][pacman.x - 1] === 0) {
+            pacman.x--;
+        }
+    } else if (e.key === 'ArrowRight' || e.key === 'd') {
+        if (pacman.x < 9 && map[pacman.y][pacman.x + 1] === 0) {
+            pacman.x++;
+        }
+    } else if (e.key === 'ArrowUp' || e.key === 'w') {
+        if (pacman.y > 0 && map[pacman.y - 1][pacman.x] === 0) {
+            pacman.y--;
+        }
+    } else if (e.key === 'ArrowDown' || e.key === 's') {
+        if (pacman.y < 9 && map[pacman.y + 1][pacman.x] === 0) {
+            pacman.y++;
+        }
+    }
+}
+
+function updatePacman() {
+    for (var i = 0; i < ghosts.length; i++) {
+        ghosts[i].x++;
+        if (ghosts[i].x === 10) {
+            ghosts[i].x = 0;
+            ghosts[i].y++;
+            if (ghosts[i].y === 10) {
+                ghosts[i].y = 0;
+            }
+        }
+    }
+}
+
+function eatGhost() {
+    ghosts.splice(ghosts.indexOf(ghosts[0]), 1);
+    lives++;
+}
+
+function updateGhosts() {
+    for (var i = 0; i < ghosts.length; i++) {
+        if (map[pacman.y][pacman.x] === 0) {
+            ghosts[i].x++;
+            if (ghosts[i].x === 10) {
+                ghosts[i].x = 0;
+                ghosts[i].y++;
+                if (ghosts[i].y === 10) {
+                    ghosts[i].y = 0;
+                }
+            }
+        } else {
+            ghosts[i].x++;
+            if (ghosts[i].x === 10) {
+                ghosts[i].x = 0;
+                ghosts[i].y++;
+                if (ghosts[i].y === 10) {
+                    ghosts[i].y = 0;
+                }
+            }
+        }
+    }
+}
+
+function gameLoop() {
+    requestAnimationFrame(gameLoop);
+    updatePacman();
+    updateGhosts();
+    update();
+}
+
+function resetGame() {
+    map = [
+        [1,1,1,1,1,1,1,1,1,1],
+        [1,0,0,0,0,0,0,0,0,1],
+        [1,0,1,1,1,1,1,1,0,1],
+        [1,0,1,0,0,0,0,1,0,1],
+        [1,0,1,1,1,1,1,1,0,1],
+        [1,0,1,1,0,0,0,1,0,1],
+        [1,0,0,1,1,1,1,1,0,1],
+        [1,0,1,1,0,0,0,1,0,1],
+        [1,0,1,1,1,1,1,1,0,1],
+        [1,0,0,0,0,0,0,1,0,1],
+        [1,1,1,1,1,1,1,1,1,1],
+    ];
+    pacman = { x: 1, y: 1 };
+    ghosts = [
+        { x: 1, y: 4 },
+        { x: 4, y: 1 },
+        { x: 7, y: 4 },
+        { x: 4, y: 7 },
+    ];
+    lives = maxLives;
+}
+
+function handleKeyPress(e) {
+    if (e.key === 'p') {
+        resetGame();
+    }
+}
+
+window.addEventListener('keydown', handleKeyDown);
+window.addEventListener('keypress', handleKeyPress);
+
+gameLoop();
+</script>
+</body>
+</html>

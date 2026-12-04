@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-03: add prelude-9b-base (3), a NON-STANDARD card (PR #75)
+
+- **What changed:** a new card, `prelude-9b-base` (OpenEuroLLM Prelude 9B base, released 2026-12-02), scored 3 on v4 (57th of 58, above only minimax-m3). It is clearly labelled non-standard on the card (harness line, score summary and run notes): Prelude is a base model with no chat or tool calling, so it ran through a completion harness (spec as an HTML comment plus the start of pacman.html, self-hosted vLLM, best of 33), not a fair cell, and is not comparable to the agentic cards. The pick is a 10×11 toy grid where a red square steps one tile per key press while four squares sweep through walls. `arcade.js` and `bench/similarity.py` map the `prelude` prefix to OpenEuroLLM. Scoring docs v2/v3/v4 gain its rows; minimax-m3 moves down one.
+- **Operator:** nothing. The GPU instance, its volume, key pair and security group were deleted after the run.
+- **Cost:** about $0.92 of AWS: 55 min of an on-demand g6.2xlarge (L4 24GB) at $0.9776/h plus a 150 GB gp3 volume (spot quota for G instances is 0, so spot wasn't available). No model API spend.
+
 ## 2026-12-03: add minimax-m4 (100) (PR #74)
 
 - **What changed:** a new card, `minimax-m4` (MiniMax M4, released 2026-12-03), scored 100 on v4 (1st= of 57, level with claude-opus-5-5 and claude-fable-5). It is the exact arcade maze drawn as the arcade double outline, with arcade ghost targeting, dot-count releases, fruit, a ghost roster title with an animated chase, a level-clear flash and a bitmap HUD font. Its one mark is Sound minor (generic intro, siren follows the level). v3 98, then 98 - 1 + 7 = 104 capped at 100. Scoring docs v2/v3/v4 gain its rows and a findings row; ranks below it move down one.
