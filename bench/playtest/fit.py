@@ -8,17 +8,21 @@ measures, in each shot:
 - corridor: the gap between the wall lines either side of a dot, the median over every dot whose
   corridor is bounded on both sides (blue wall pixels within three dot spacings);
 - Pac-Man: the largest roughly square yellow blob inside the maze;
-- ghosts: roughly square red, pink, cyan and orange blobs inside the maze.
+- ghosts: the largest roughly square red, pink, cyan and orange blobs inside the maze.
+
+A blob with another of its colour beside it on the same line is a letter (READY!, PLAYER ONE), not a
+sprite, and is skipped.
 
 The maze is the bounding box of the large wall shapes (pieces within 8 px joined); dots and sprites
 are only looked for inside it, so the HUD, logos and page chrome are ignored.
 
 A sprite's fit is its size (larger of width and height) divided by the corridor. Above 1.0 the sprite
 is wider than the corridor and covers the walls. claude-opus-5-5, which looks close to the arcade,
-measures 0.86 (Pac-Man) and 0.93 (ghosts).
+measures 0.86 (Pac-Man) and 0.92 (ghosts).
 
-Prints one JSON line per entry with the largest fit seen over the shots, writes SHOTS_DIR/fit.json, and saves close-ups for the judges in
-SHOTS_DIR/<name>/crops/ (each sprite at 2x with a corridor's width of maze round it; the maze in quarters).
+Prints one JSON line per entry with the largest fit seen over the shots (unrounded), writes
+SHOTS_DIR/fit.json, and saves close-ups for the judges in SHOTS_DIR/<name>/crops/ (each sprite at 2x,
+from the shot where it measured largest, with a corridor's width of maze round it; the maze in quarters).
 """
 import json, sys
 from pathlib import Path
@@ -28,7 +32,7 @@ from scipy import ndimage
 
 SHOTS = Path(sys.argv[1])
 NAMES = sys.argv[2].split(",") if len(sys.argv) > 2 else sorted(p.name for p in SHOTS.iterdir() if p.is_dir())
-FRAMES = ["4-play-5s.jpg", "5-play-14s.jpg"]  # the start shot has READY! and PLAYER ONE text in sprite colours
+FRAMES = ["4-play-5s.jpg", "5-play-14s.jpg"]  # the start shot is mostly READY! and PLAYER ONE text
 GHOST_COLOURS = {
     "red": lambda r, g, b: (r > 200) & (g < 70) & (b < 70),
     "pink": lambda r, g, b: (r > 220) & (g > 140) & (g < 200) & (b > 200),
@@ -49,9 +53,32 @@ def blobs(mask, minimum_area):
 
 def sprite_shaped(blob, spacing):
     """Roughly square and between half a dot spacing and four across: drops the ghost-house door,
-    frames round the maze and text."""
+    frames round the maze and whole words."""
     height, width = blob[1] - blob[0], blob[3] - blob[2]
     return 0.5 * spacing <= max(height, width) <= 4 * spacing and 0.6 < height / width < 1.6
+
+
+def in_a_word(blob, others, spacing):
+    """A letter of READY! or PLAYER ONE: another blob of the same colour and a similar height (half to
+    twice) sits beside it on the same line, less than half a dot spacing away. Sprites have no such
+    neighbour; a frame round the maze is far taller, so it doesn't count."""
+    height = blob[1] - blob[0]
+    for other in others:
+        if other is blob or not 0.5 * height <= other[1] - other[0] <= 2 * height:
+            continue
+        overlap = min(blob[1], other[1]) - max(blob[0], other[0])
+        gap = max(other[2] - blob[3], blob[2] - other[3])
+        if overlap >= 0.5 * min(height, other[1] - other[0]) and 0 <= gap < 0.5 * spacing:
+            return True
+    return False
+
+
+def sprites(mask, spacing):
+    """Sprite-shaped blobs of one colour that aren't letters. Closing joins sprites that a CRT
+    scanline effect slices into stripes."""
+    found = blobs(ndimage.binary_closing(mask, iterations=3), int(spacing ** 2 * 0.05))
+    return [d for d in found if d[4] >= spacing ** 2 * 0.2 and sprite_shaped(d, spacing)
+            and not in_a_word(d, found, spacing)]
 
 
 def measure(path):
@@ -111,41 +138,29 @@ def measure(path):
     if len(gaps) < 20:
         return None
     corridor = float(np.median(gaps))
-    # Closing joins sprites that a CRT scanline effect slices into stripes.
-    yellow = ndimage.binary_closing((r > 200) & (g > 200) & (b < 110), iterations=3) & inside
-    pacman = max((d for d in blobs(yellow, int(spacing ** 2 * 0.2)) if sprite_shaped(d, spacing)),
-                 key=lambda d: d[4], default=None)
-    ghosts = []
+    found = {"pacman": max(sprites((r > 200) & (g > 200) & (b < 110) & inside, spacing), key=lambda d: d[4], default=None)}
     for colour, test in GHOST_COLOURS.items():
-        for blob in blobs(ndimage.binary_closing(test(r, g, b), iterations=3) & inside, int(spacing ** 2 * 0.2)):
-            if sprite_shaped(blob, spacing):
-                ghosts.append((colour, max(blob[1] - blob[0], blob[3] - blob[2]), blob))
+        found[f"ghost-{colour}"] = max(sprites(test(r, g, b) & inside, spacing), key=lambda d: d[4], default=None)
     return {
-        "spacing": round(spacing, 1),
-        "corridor": round(corridor, 1),
-        "pacman": round(max(pacman[1] - pacman[0], pacman[3] - pacman[2]) / corridor, 2) if pacman else None,
-        "ghost": round(max(size for _, size, _ in ghosts) / corridor, 2) if ghosts else None,
-        "sprites": ([("pacman", pacman)] if pacman else []) + [(f"ghost-{colour}", blob) for colour, _, blob in ghosts],
+        "spacing": spacing,
+        "corridor": corridor,
         "maze": (top, bottom, left, right),
-        "corridor_pixels": corridor,
+        # label: (fit, blob); the fit is unrounded so thresholds aren't decided on a rounded value.
+        "sprites": {label: (max(d[1] - d[0], d[3] - d[2]) / corridor, d) for label, d in found.items() if d},
     }
 
 
-def save_crops(name, shots):
-    """Close-ups for the judges: each sprite with a corridor's width of maze round it, and the maze in quarters."""
+def save_crops(name, shots, largest):
+    """Close-ups for the judges: each sprite, from the shot where it measured largest, with a corridor's
+    width of maze round it; and the maze in quarters."""
     directory = SHOTS / name / "crops"
     directory.mkdir(exist_ok=True)
-    saved = set()
-    for frame, shot in shots:
+    for label, (frame, (_, blob)) in largest.items():
         image = Image.open(SHOTS / name / frame).convert("RGB")
-        pad = int(shot["corridor_pixels"])
-        for label, blob in shot["sprites"]:
-            if label not in saved:
-                box = (max(0, blob[2] - pad), max(0, blob[0] - pad), blob[3] + pad, blob[1] + pad)
-                crop = image.crop(box)
-                crop.resize((crop.width * 2, crop.height * 2), Image.NEAREST).save(directory / f"{label}.png")
-                saved.add(label)
-    frame, shot = shots[0]
+        pad = int(shots[frame]["corridor"])
+        crop = image.crop((max(0, blob[2] - pad), max(0, blob[0] - pad), blob[3] + pad, blob[1] + pad))
+        crop.resize((crop.width * 2, crop.height * 2), Image.NEAREST).save(directory / f"{label}.png")
+    frame, shot = next(iter(shots.items()))
     image = Image.open(SHOTS / name / frame).convert("RGB")
     top, bottom, left, right = shot["maze"]
     middle_y, middle_x = (top + bottom) // 2, (left + right) // 2
@@ -158,20 +173,22 @@ def save_crops(name, shots):
 def main():
     results = {}
     for name in NAMES:
-        shots = [(f, m) for f, m in ((f, measure(SHOTS / name / f)) for f in FRAMES if (SHOTS / name / f).exists()) if m]
-        if shots:
-            save_crops(name, shots)
-        shots = [m for _, m in shots]
+        shots = {f: m for f, m in ((f, measure(SHOTS / name / f)) for f in FRAMES if (SHOTS / name / f).exists()) if m}
         if not shots:
             results[name] = {"measured": False}
         else:
-            pacman = [s["pacman"] for s in shots if s["pacman"]]
-            ghost = [s["ghost"] for s in shots if s["ghost"]]
+            largest = {}
+            for frame, shot in shots.items():
+                for label, measured in shot["sprites"].items():
+                    if label not in largest or measured[0] > largest[label][1][0]:
+                        largest[label] = (frame, measured)
+            save_crops(name, shots, largest)
+            ghosts = [fit for label, (_, (fit, _)) in largest.items() if label.startswith("ghost")]
             results[name] = {
                 "measured": True,
-                "corridor_tiles": round(float(np.median([s["corridor"] / s["spacing"] for s in shots])), 2),
-                "pacman_fit": max(pacman) if pacman else None,
-                "ghost_fit": max(ghost) if ghost else None,
+                "corridor_tiles": float(np.median([s["corridor"] / s["spacing"] for s in shots.values()])),
+                "pacman_fit": largest["pacman"][1][0] if "pacman" in largest else None,
+                "ghost_fit": max(ghosts) if ghosts else None,
             }
         print(json.dumps({"name": name, **results[name]}), flush=True)
     (SHOTS / "fit.json").write_text(json.dumps(results, indent=1))

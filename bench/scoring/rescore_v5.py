@@ -52,6 +52,13 @@ def floor(value, thresholds, check):
     return COST[check][1] if value > major else COST[check][0] if value > minor else 0
 
 
+def shown(measured, key):
+    """A fit for the table, to 2 places; the floors use the unrounded value."""
+    if not measured.get("measured"):
+        return "–"
+    return "none seen" if measured[key] is None else f"{measured[key]:.2f}"
+
+
 def main():
     results = {r[1] if r[0][0].isdigit() else r[0]: r for r in rows("## Results")}
     findings = {entry(r[0]): r for r in rows("## Findings per card")}
@@ -79,7 +86,7 @@ def main():
     print("|---|---|---|---|---|---|---|---|---|")
     meta = json.loads((ROOT / "entries/meta.json").read_text())
     for v5, name, v4, measured, detail, why in lines:
-        pac, ghost = (measured.get(k, "–") for k in ("pacman_fit", "ghost_fit"))
+        pac, ghost = (shown(measured, k) for k in ("pacman_fit", "ghost_fit"))
         if detail:
             visual, floors, bonus = detail
             print(f"| {name} | {v4} | {pac} | {ghost} | {floors['V2']}/{floors['V3']} "

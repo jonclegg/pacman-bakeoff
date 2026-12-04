@@ -2002,7 +2002,7 @@
     "released": "2026-11-04",
     "display_model": "Tencent Hy4",
     "phase": 2,
-    "score": 80,
+    "score": 82,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2179,7 +2179,7 @@
     "released": "2026-11-17",
     "display_model": "GPT-6.2 Astra",
     "phase": 1,
-    "score": 84,
+    "score": 82,
     "score_notes": {
       "controls": {
         "mark": "minor",

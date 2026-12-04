@@ -53,7 +53,7 @@ const LIKE_LAYERS = [
   ["style", "style"],
   ["decisions", "design choices"],
 ];
-const SCORE_V4 = "v4, for games with no major issue: minus up to 22 for looking unlike the 1980 arcade game (maze 6 · ghosts 6 · Pac-Man 4 · HUD 4 · dots 2, judged blind from screenshots; since v5 a Pac-Man or ghost wider than the corridor, measured from the screenshots, costs at least the minor deduction, or the major one when well over), plus up to 8 for verified arcade extras (bonus fruit 3 · attract screen 2 · pixel-art 1 · level-clear flash 1 · intermission 1). Capped at 100.";
+const SCORE_V4 = "v4, for games with no major issue: minus up to 22 for looking unlike the 1980 arcade game (maze 6 · ghosts 6 · Pac-Man 4 · HUD 4 · dots 2, judged blind from screenshots; since v5 a Pac-Man wider than the corridor (fit above 1.0) or a ghost a little wider (above 1.05), measured from the screenshots, costs at least the minor deduction for that check, or the major one above 1.15 (Pac-Man) or 1.2 (ghosts)), plus up to 8 for verified arcade extras (bonus fruit 3 · attract screen 2 · pixel-art 1 · level-clear flash 1 · intermission 1). Capped at 100.";
 
 const state = { query: "", models: new Set(), sort: "score", descending: true };
 // entries/similarity.json, written by bench/similarity.py: each entry's five closest matches.
