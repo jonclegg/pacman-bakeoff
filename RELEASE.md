@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
-## 2026-12-03: add prelude-9b-base (3), a NON-STANDARD card (PR #PRNUM)
+## 2026-12-03: add prelude-9b-base (3), a NON-STANDARD card (PR #75)
 
 - **What changed:** a new card, `prelude-9b-base` (OpenEuroLLM Prelude 9B base, released 2026-12-02), scored 3 on v4 (57th of 58, above only minimax-m3). It is clearly labelled non-standard on the card (harness line, score summary and run notes): Prelude is a base model with no chat or tool calling, so it ran through a completion harness (spec as an HTML comment plus the start of pacman.html, self-hosted vLLM, best of 33), not a fair cell, and is not comparable to the agentic cards. The pick is a 10×11 toy grid where a red square steps one tile per key press while four squares sweep through walls. `arcade.js` and `bench/similarity.py` map the `prelude` prefix to OpenEuroLLM. Scoring docs v2/v3/v4 gain its rows; minimax-m3 moves down one.
 - **Operator:** nothing. The GPU instance, its volume, key pair and security group were deleted after the run.
