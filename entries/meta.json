@@ -17,7 +17,7 @@
     "display_model": "grok-4.7",
     "phase": 1,
     "input_tokens": 195470,
-    "score": 83,
+    "score": 82,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -59,7 +59,7 @@
     "display_model": "grok-4.6",
     "phase": 1,
     "input_tokens": 197156,
-    "score": 78,
+    "score": 76,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -145,7 +145,7 @@
     "display_model": "gpt-6-astra",
     "phase": 1,
     "cache_write_tokens": 43054,
-    "score": 86,
+    "score": 84,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -575,7 +575,7 @@
     "released": "2026-07-09",
     "display_model": "gpt-5.6-sol",
     "phase": 1,
-    "score": 86,
+    "score": 81,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -787,7 +787,7 @@
     "display_model": "z-ai/glm-5.3-flash",
     "phase": 2,
     "input_tokens": 42596,
-    "score": 81,
+    "score": 77,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -871,7 +871,7 @@
     "display_model": "qwen/qwen3.8-flash",
     "phase": 2,
     "input_tokens": 192,
-    "score": 61,
+    "score": 60,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -1208,7 +1208,7 @@
     "display_model": "anthropic/claude-sonnet-5.5-20260928",
     "phase": 2,
     "input_tokens": 18,
-    "score": 93,
+    "score": 88,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -1294,7 +1294,7 @@
     "display_model": "gpt-6.1-sol",
     "phase": 1,
     "cache_write_tokens": 45838,
-    "score": 91,
+    "score": 86,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -1914,7 +1914,7 @@
     "released": "2026-10-26",
     "display_model": "gpt-6.1-terra",
     "phase": 1,
-    "score": 84,
+    "score": 82,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -1958,7 +1958,7 @@
     "released": "2026-10-06",
     "display_model": "Mistral Large 4",
     "phase": 2,
-    "score": 85,
+    "score": 80,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2002,7 +2002,7 @@
     "released": "2026-11-04",
     "display_model": "Tencent Hy4",
     "phase": 2,
-    "score": 82,
+    "score": 77,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2267,7 +2267,7 @@
     "released": "2026-11-16",
     "display_model": "Tencent Hy4 Flash",
     "phase": 2,
-    "score": 76,
+    "score": 72,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2355,7 +2355,7 @@
     "released": "2026-12-01",
     "display_model": "Amazon Ergo",
     "phase": 2,
-    "score": 93,
+    "score": 88,
     "score_notes": {
       "controls": {
         "mark": "ok",

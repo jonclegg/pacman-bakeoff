@@ -16,6 +16,9 @@ sprite, and is skipped.
 The maze is the bounding box of the large wall shapes (pieces within 8 px joined); dots and sprites
 are only looked for inside it, so the HUD, logos and page chrome are ignored.
 
+A sprite's size in tiles is its size divided by the dot spacing (the arcade's 8 px tile). The arcade's
+Pac-Man is 13 px, about 1.6 tiles, and its ghosts 14 px, about 1.75.
+
 A sprite's fit is its size (larger of width and height) divided by the corridor. Above 1.0 the sprite
 is wider than the corridor and covers the walls. claude-opus-5-5, which looks close to the arcade,
 measures 0.86 (Pac-Man) and 0.92 (ghosts).
@@ -184,11 +187,16 @@ def main():
                         largest[label] = (frame, measured)
             save_crops(name, shots, largest)
             ghosts = [fit for label, (_, (fit, _)) in largest.items() if label.startswith("ghost")]
+            tiles = {label: (lambda blob: max(blob[1] - blob[0], blob[3] - blob[2]) / shots[frame]["spacing"])(blob)
+                     for label, (frame, (_, blob)) in largest.items()}
+            ghost_tiles = [size for label, size in tiles.items() if label.startswith("ghost")]
             results[name] = {
                 "measured": True,
                 "corridor_tiles": float(np.median([s["corridor"] / s["spacing"] for s in shots.values()])),
                 "pacman_fit": largest["pacman"][1][0] if "pacman" in largest else None,
                 "ghost_fit": max(ghosts) if ghosts else None,
+                "pacman_tiles": tiles.get("pacman"),
+                "ghost_tiles": max(ghost_tiles) if ghost_tiles else None,
             }
         print(json.dumps({"name": name, **results[name]}), flush=True)
     (SHOTS / "fit.json").write_text(json.dumps(results, indent=1))
