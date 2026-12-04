@@ -401,7 +401,7 @@
     "display_model": "claude-fable-5-1",
     "phase": 1,
     "input_tokens": 324,
-    "score": 94,
+    "score": 89,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -871,7 +871,7 @@
     "display_model": "qwen/qwen3.8-flash",
     "phase": 2,
     "input_tokens": 192,
-    "score": 63,
+    "score": 61,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -1250,7 +1250,7 @@
     "display_model": "claude-fable-5",
     "phase": 1,
     "input_tokens": 80,
-    "score": 100,
+    "score": 90,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -1516,7 +1516,7 @@
     "released": "2026-10-12",
     "display_model": "Muse Wonder",
     "phase": 5,
-    "score": 87,
+    "score": 78,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -1694,7 +1694,7 @@
     "released": "2026-10-17",
     "display_model": "DeepSeek V4.1 Flash 1017",
     "phase": 2,
-    "score": 82,
+    "score": 77,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -1870,7 +1870,7 @@
     "released": "2026-10-23",
     "display_model": "Kimi K3.1 Pro",
     "phase": 2,
-    "score": 93,
+    "score": 83,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2002,7 +2002,7 @@
     "released": "2026-11-04",
     "display_model": "Tencent Hy4",
     "phase": 2,
-    "score": 82,
+    "score": 80,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2179,7 +2179,7 @@
     "released": "2026-11-17",
     "display_model": "GPT-6.2 Astra",
     "phase": 1,
-    "score": 92,
+    "score": 84,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2223,7 +2223,7 @@
     "released": "2026-11-17",
     "display_model": "GPT-6.2 Sol",
     "phase": 1,
-    "score": 87,
+    "score": 80,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2311,7 +2311,7 @@
     "released": "2026-11-18",
     "display_model": "Gemini 4 Neon",
     "phase": 2,
-    "score": 98,
+    "score": 93,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2443,7 +2443,7 @@
     "released": "2026-12-03",
     "display_model": "MiniMax M4",
     "phase": 2,
-    "score": 100,
+    "score": 94,
     "score_notes": {
       "controls": {
         "mark": "ok",

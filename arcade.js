@@ -46,14 +46,14 @@ const SCORE_MARKS = {
   major: ["✗", "Major issue"],
   na: ["—", "Not testable"],
 };
-const SCORE_BY = "Scored by Opus 5.5 from reviewing the live games on this site (2026-09-28), not by the models themselves. Since 2026-10-13 (v3), minor Controls and Sound issues cost less. v4 (also 2026-10-13) adds visual accuracy and arcade extras.";
+const SCORE_BY = "Scored by Opus 5.5 from reviewing the live games on this site (2026-09-28), not by the models themselves. Since 2026-10-13 (v3), minor Controls and Sound issues cost less. v4 (also 2026-10-13) adds visual accuracy and arcade extras. v5 (2026-12-04) measures whether Pac-Man and the ghosts fit the corridors.";
 const SCORE_RUBRIC = `100 points: ${SCORE_CHECKS.map(([, label, points]) => `${label} ${points}`).join(" · ")}.`;
 const LIKE_LAYERS = [
   ["code", "code"],
   ["style", "style"],
   ["decisions", "design choices"],
 ];
-const SCORE_V4 = "v4, for games with no major issue: minus up to 22 for looking unlike the 1980 arcade game (maze 6 · ghosts 6 · Pac-Man 4 · HUD 4 · dots 2, judged blind from screenshots), plus up to 8 for verified arcade extras (bonus fruit 3 · attract screen 2 · pixel-art 1 · level-clear flash 1 · intermission 1). Capped at 100.";
+const SCORE_V4 = "v4, for games with no major issue: minus up to 22 for looking unlike the 1980 arcade game (maze 6 · ghosts 6 · Pac-Man 4 · HUD 4 · dots 2, judged blind from screenshots; since v5 a Pac-Man or ghost wider than the corridor, measured from the screenshots, costs at least the minor deduction, or the major one when well over), plus up to 8 for verified arcade extras (bonus fruit 3 · attract screen 2 · pixel-art 1 · level-clear flash 1 · intermission 1). Capped at 100.";
 
 const state = { query: "", models: new Set(), sort: "score", descending: true };
 // entries/similarity.json, written by bench/similarity.py: each entry's five closest matches.

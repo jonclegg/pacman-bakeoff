@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-04: v5 scoring, a measured sprite-fit check (PR #PR)
+
+- **What changed:** cards whose Pac-Man or ghosts are wider than the maze corridors now lose points for it. v5 (`bench/scoring/v5.md`) keeps v4 and adds a floor on the ghosts and Pac-Man visual checks, measured from the play screenshots by the new `bench/playtest/fit.py`. Eleven cards drop 2–10 points: minimax-m4 100 → 94 (ghosts 1.63 corridors tall, Pac-Man 1.25), claude-fable-5 100 → 90, kimi-k3.1-pro 93 → 83, gemini-4-neon 98 → 93, gpt-6.2-astra 92 → 84, muse-wonder 87 → 78 and five more. claude-opus-5-5 is now the only 100. The card's "How scored?" text mentions v5. New cards are judged from full-size shots and sprite close-ups and judges list each defect before marking; the old cards keep their v4 judge marks.
+- **Operator:** nothing for the site. `fit.py` runs with `uv run --with pillow --with numpy --with scipy`; the add-model playbook now says when.
+- **Cost:** none. Screenshots and fits ran locally in headless Chromium; no judge or model calls.
+
 ## 2026-12-03: add prelude-9b-base (3), a NON-STANDARD card (PR #75)
 
 - **What changed:** a new card, `prelude-9b-base` (OpenEuroLLM Prelude 9B base, released 2026-12-02), scored 3 on v4 (57th of 58, above only minimax-m3). It is clearly labelled non-standard on the card (harness line, score summary and run notes): Prelude is a base model with no chat or tool calling, so it ran through a completion harness (spec as an HTML comment plus the start of pacman.html, self-hosted vLLM, best of 33), not a fair cell, and is not comparable to the agentic cards. The pick is a 10×11 toy grid where a red square steps one tile per key press while four squares sweep through walls. `arcade.js` and `bench/similarity.py` map the `prelude` prefix to OpenEuroLLM. Scoring docs v2/v3/v4 gain its rows; minimax-m3 moves down one.
