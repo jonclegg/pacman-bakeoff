@@ -33,6 +33,7 @@ COMPANY_PREFIXES = {
     "amazon": "Amazon", "ergo": "Amazon", "beam": "Reflection AI", "claude": "Anthropic", "cursor": "Cursor",
     "deepseek": "DeepSeek", "gemini": "Google", "glm": "Z.ai", "gpt": "OpenAI", "grok": "xAI",
     "kimi": "Moonshot AI", "mercury": "Inception", "minimax": "MiniMax", "mistral": "Mistral AI", "muse": "Meta",
+    "prelude": "OpenEuroLLM",
     "qwen": "Alibaba", "recursive": "Recursive", "tencent": "Tencent",
 }
 
