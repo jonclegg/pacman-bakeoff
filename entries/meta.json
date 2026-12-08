@@ -2511,5 +2511,49 @@
         "note": "none"
       }
     }
+  },
+  {
+    "slug": "muse-ember-1-1",
+    "harness": "OpenRouter / Claude Code",
+    "run": "claude-code-openrouter__meta__muse-ember-1.1-free",
+    "requested": "meta/muse-ember-1.1:free",
+    "actual": "meta/muse-ember-1.1:free",
+    "effort": "high",
+    "duration_ms": 324918,
+    "input_tokens": 333075,
+    "cached_input_tokens": 511296,
+    "cache_write_tokens": 0,
+    "output_tokens": 36135,
+    "thinking_tokens": 14362,
+    "tokens_total": null,
+    "cost_usd": 0.0,
+    "html_bytes": 44452,
+    "note": "OpenRouter Claude Code fair cell on release day (2026-12-08): full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in a fresh empty sandboxed git cell via bench/run_cell.py claude-code-openrouter, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, 60-minute timer, no web tools, Claude Code on a Linux box (bubblewrap sandbox, the same box and isolation as minimax-m4 and glm-5.4). Meta Muse Ember 1.1 on OpenRouter's free tier, meta/muse-ember-1.1:free (served as meta/muse-ember-1.1-20261208:free, 1,048,576 context, quantization unknown); there is no paid endpoint for 1.1 yet (Meta has it free for one week). bench/or_proxy.py pinned the Meta endpoint (tag meta; Google Vertex also lists the model and was not used; fallbacks off); all 19 generations report provider Meta. Every request carried thinking adaptive with output_config.effort high and max_tokens 128000. No rate limits (19 of 19 requests returned 200, no 429s). The cell finished on its own (status done, exit 0, 19 turns, 324.9 s by Claude Code, 326.3 s wall): 18 tool calls (16 Bash, 2 Write), pacman.html 44,452 bytes. No web tools, no web fetch, no read outside the cell; git status shows only pacman.html. Cost is $0.00 because it ran on the free tier: OpenRouter's GET /api/v1/generation total_cost is 0 for all 19 generation ids (Claude Code's own $2.82 figure is a placeholder for a model it cannot price and was replaced with --rates 0,0,0,0). Tokens: 333,075 uncached input, 511,296 cache read, 0 cache write, 36,135 output (14,362 reasoning), matching the OpenRouter generation records. One attempt, no voided attempts, no smoke tests or canary on this key.",
+    "released": "2026-12-08",
+    "display_model": "Muse Ember 1.1",
+    "phase": 2,
+    "score": 84,
+    "score_notes": {
+      "controls": {
+        "mark": "ok",
+        "note": "arrows, WASD, Enter/Space/arrow/tap/click start, P/Space/Esc pause, M, R restart, swipe and on-screen D-pad, preventDefault, held direction buffered until the next open junction, corner assist within 0.34 tile, auto-pause on blur; a reversal waits for the next tile centre (under 0.13 s)"
+      },
+      "ghosts": {
+        "mark": "ok",
+        "note": "four arcade targeting rules incl. the Pinky/Inky up-quirk and no-up tiles, 7/20/7/20/5/20/5 waves with reversals, timer releases, fright with random turns, flashing and a 200-1600 chain, eyes home through the door and revive, no re-eat, tunnel slowdown; no Elroy; no freeze (live: longest static 2.3 s, all four ghosts roam 65-104 tiles)"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; live pac_path_tiles 256.3, no stuck events; Pac-Man only waits at walls for a valid key"
+      },
+      "maze": {
+        "mark": "ok",
+        "note": "28x31 (240+4 dots), 0 dead ends, 0/244 unreachable, symmetric, tunnel on row 14, door shut to Pac-Man; the layout is a custom, simplified arcade-style maze, not the arcade grid"
+      },
+      "sound": {
+        "mark": "minor",
+        "note": "waka, continuous siren that changes for fright and eyes, power, eat ghost, fruit, extra life, death, level clear, mute, master gain, gesture unlock; invented square-wave intro tune instead of the Pac-Man intro, waka is two sliding beeps, no separate eyes loop"
+      }
+    }
   }
 ]
