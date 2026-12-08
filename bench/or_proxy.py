@@ -22,6 +22,7 @@ PROVIDERS_BY_VENDOR = {
 }
 # Endpoint tags, for models whose pinned provider also serves a pricier priority tier under the same id.
 PROVIDERS_BY_MODEL = {
+    "meta/muse-ember-1.1:free": ["meta"],
     "moonshotai/kimi-k3.1-pro": ["moonshotai/mxfp4"],
 }
 HOP_HEADERS = {"host", "content-length", "connection", "transfer-encoding", "accept-encoding"}

@@ -1,0 +1,82 @@
+{
+  "claude-fable-5": {
+    "V1": "MA/mi",
+    "V2": "ok/ok",
+    "V3": "ok/ok",
+    "V4": "ok/ok",
+    "V5": "mi/mi",
+    "retro": "no/no"
+  },
+  "claude-fable-5-1": {
+    "V1": "mi/mi",
+    "V2": "mi/mi",
+    "V3": "ok/ok",
+    "V4": "ok/ok",
+    "V5": "mi/mi",
+    "retro": "no/no"
+  },
+  "claude-opus-5-5": {
+    "V1": "mi/ok",
+    "V2": "ok/ok",
+    "V3": "ok/ok",
+    "V4": "ok/ok",
+    "V5": "mi/mi",
+    "retro": "no/no"
+  },
+  "claude-sonnet-5-5": {
+    "V1": "MA/MA",
+    "V2": "ok/ok",
+    "V3": "ok/ok",
+    "V4": "ok/ok",
+    "V5": "MA/MA",
+    "retro": "no/no"
+  },
+  "ergo-1.0": {
+    "V1": "mi/MA",
+    "V2": "ok/ok",
+    "V3": "ok/ok",
+    "V4": "MA/MA",
+    "V5": "mi/MA",
+    "retro": "no/no"
+  },
+  "gemini-4-argon": {
+    "V1": "mi/mi",
+    "V2": "ok/ok",
+    "V3": "ok/ok",
+    "V4": "ok/ok",
+    "V5": "MA/MA",
+    "retro": "yes/yes"
+  },
+  "gemini-4-carbon": {
+    "V1": "ok/mi",
+    "V2": "ok/ok",
+    "V3": "ok/ok",
+    "V4": "ok/ok",
+    "V5": "MA/MA",
+    "retro": "yes/yes"
+  },
+  "gemini-4-neon": {
+    "V1": "mi/mi",
+    "V2": "ok/mi",
+    "V3": "ok/mi",
+    "V4": "ok/ok",
+    "V5": "MA/MA",
+    "retro": "yes/yes"
+  },
+  "grok-bot-2026-10-08": {
+    "V1": "mi/mi",
+    "V2": "ok/ok",
+    "V3": "ok/ok",
+    "V4": "ok/ok",
+    "V5": "MA/MA",
+    "retro": "yes/yes"
+  },
+  "minimax-m4": {
+    "V1": "MA/MA",
+    "V2": "mi/MA",
+    "V3": "ok/ok",
+    "V4": "mi/mi",
+    "V5": "mi/mi",
+    "retro": "yes/yes"
+  }
+}

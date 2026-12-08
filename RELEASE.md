@@ -2,6 +2,18 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-08: add muse-ember-1-1 (84) (PR #77)
+
+- **What changed:** a new card, `muse-ember-1-1` (Meta Muse Ember 1.1, released 2026-12-08), scored 84 on v5 (v3 98, 90 on v4). It is a clean engine in a custom, simplified arcade-style maze: four arcade ghost targeting rules, fright chain, a bonus fruit that pays, a level-clear flash and an animated siren. v5 costs it for a Pac-Man wider than its corridors (fit 1.40), small ghosts (0.78 tiles), a custom maze layout and a page full of chrome (logo, button toolbar, how-to text). It ran on OpenRouter's free tier, so the card shows $0. Scoring docs v2 to v5 gain its rows; ranks below it move down one. `bench/or_proxy.py` gains a provider pin for `meta/muse-ember-1.1:free` (Meta's own endpoint).
+- **Operator:** none for the site. This card was judged by one reviewer, not two blind judges (no fresh model calls were available to the run); re-judge it the usual v5 way if that matters.
+- **Cost:** $0. One fair cell on the free tier (5.4 min wall clock, 19 turns, 333,075 uncached input, 511,296 cached input and 36,135 output tokens), no 429s, no voided attempts. OpenRouter lists no paid endpoint for 1.1 yet; Meta has it free for one week.
+
+## 2026-12-04: v5 scoring, a measured sprite-fit check (PR #76)
+
+- **What changed:** cards whose Pac-Man or ghosts are wider than the maze corridors, or well under arcade size, now lose points for it, and the top ten cards were re-judged from sprite close-ups and full-size maze quarters. v5 (`bench/scoring/v5.md`) keeps v4 and adds floors on the ghosts and Pac-Man visual checks, measured from the play screenshots by the new `bench/playtest/fit.py`. 24 cards change: minimax-m4 100 → 86 (ghosts 1.63 corridors tall, maze major on the re-judge), claude-fable-5 100 → 89, kimi-k3.1-pro 93 → 83, gpt-6.2-astra 92 → 82, claude-sonnet-5-5 93 → 88 (sprites about 60% of arcade size), gemini-4-neon 98 → 93 and others; gemini-4-carbon rises to 99 and grok-bot-2026-10-08 to 93. claude-opus-5-5 is the only 100. The card's "How scored?" text mentions v5.
+- **Operator:** nothing for the site. `fit.py` runs with `uv run --with pillow --with numpy --with scipy`; the add-model playbook now says when.
+- **Cost:** none. Screenshots and fits ran locally in headless Chromium; the re-judge ran as agents in a Claude Code session, with no API spend.
+
 ## 2026-12-03: add prelude-9b-base (3), a NON-STANDARD card (PR #75)
 
 - **What changed:** a new card, `prelude-9b-base` (OpenEuroLLM Prelude 9B base, released 2026-12-02), scored 3 on v4 (57th of 58, above only minimax-m3). It is clearly labelled non-standard on the card (harness line, score summary and run notes): Prelude is a base model with no chat or tool calling, so it ran through a completion harness (spec as an HTML comment plus the start of pacman.html, self-hosted vLLM, best of 33), not a fair cell, and is not comparable to the agentic cards. The pick is a 10×11 toy grid where a red square steps one tile per key press while four squares sweep through walls. `arcade.js` and `bench/similarity.py` map the `prelude` prefix to OpenEuroLLM. Scoring docs v2/v3/v4 gain its rows; minimax-m3 moves down one.

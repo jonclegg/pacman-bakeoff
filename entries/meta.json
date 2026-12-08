@@ -17,7 +17,7 @@
     "display_model": "grok-4.7",
     "phase": 1,
     "input_tokens": 195470,
-    "score": 83,
+    "score": 82,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -59,7 +59,7 @@
     "display_model": "grok-4.6",
     "phase": 1,
     "input_tokens": 197156,
-    "score": 78,
+    "score": 76,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -145,7 +145,7 @@
     "display_model": "gpt-6-astra",
     "phase": 1,
     "cache_write_tokens": 43054,
-    "score": 86,
+    "score": 84,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -401,7 +401,7 @@
     "display_model": "claude-fable-5-1",
     "phase": 1,
     "input_tokens": 324,
-    "score": 94,
+    "score": 89,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -575,7 +575,7 @@
     "released": "2026-07-09",
     "display_model": "gpt-5.6-sol",
     "phase": 1,
-    "score": 86,
+    "score": 81,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -787,7 +787,7 @@
     "display_model": "z-ai/glm-5.3-flash",
     "phase": 2,
     "input_tokens": 42596,
-    "score": 81,
+    "score": 77,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -871,7 +871,7 @@
     "display_model": "qwen/qwen3.8-flash",
     "phase": 2,
     "input_tokens": 192,
-    "score": 63,
+    "score": 60,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -1208,7 +1208,7 @@
     "display_model": "anthropic/claude-sonnet-5.5-20260928",
     "phase": 2,
     "input_tokens": 18,
-    "score": 93,
+    "score": 88,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -1250,7 +1250,7 @@
     "display_model": "claude-fable-5",
     "phase": 1,
     "input_tokens": 80,
-    "score": 100,
+    "score": 89,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -1294,7 +1294,7 @@
     "display_model": "gpt-6.1-sol",
     "phase": 1,
     "cache_write_tokens": 45838,
-    "score": 91,
+    "score": 86,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -1471,7 +1471,7 @@
     "released": "2026-10-08",
     "display_model": "Grok Bot 10/8/2026",
     "phase": 4,
-    "score": 91,
+    "score": 93,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -1516,7 +1516,7 @@
     "released": "2026-10-12",
     "display_model": "Muse Wonder",
     "phase": 5,
-    "score": 87,
+    "score": 78,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -1694,7 +1694,7 @@
     "released": "2026-10-17",
     "display_model": "DeepSeek V4.1 Flash 1017",
     "phase": 2,
-    "score": 82,
+    "score": 77,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -1870,7 +1870,7 @@
     "released": "2026-10-23",
     "display_model": "Kimi K3.1 Pro",
     "phase": 2,
-    "score": 93,
+    "score": 83,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -1914,7 +1914,7 @@
     "released": "2026-10-26",
     "display_model": "gpt-6.1-terra",
     "phase": 1,
-    "score": 84,
+    "score": 82,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -1958,7 +1958,7 @@
     "released": "2026-10-06",
     "display_model": "Mistral Large 4",
     "phase": 2,
-    "score": 85,
+    "score": 80,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2002,7 +2002,7 @@
     "released": "2026-11-04",
     "display_model": "Tencent Hy4",
     "phase": 2,
-    "score": 82,
+    "score": 77,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2091,7 +2091,7 @@
     "released": "2026-11-10",
     "display_model": "Gemini 4 Carbon",
     "phase": 3,
-    "score": 98,
+    "score": 99,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -2179,7 +2179,7 @@
     "released": "2026-11-17",
     "display_model": "GPT-6.2 Astra",
     "phase": 1,
-    "score": 92,
+    "score": 82,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2223,7 +2223,7 @@
     "released": "2026-11-17",
     "display_model": "GPT-6.2 Sol",
     "phase": 1,
-    "score": 87,
+    "score": 80,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2267,7 +2267,7 @@
     "released": "2026-11-16",
     "display_model": "Tencent Hy4 Flash",
     "phase": 2,
-    "score": 76,
+    "score": 72,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2311,7 +2311,7 @@
     "released": "2026-11-18",
     "display_model": "Gemini 4 Neon",
     "phase": 2,
-    "score": 98,
+    "score": 93,
     "score_notes": {
       "controls": {
         "mark": "minor",
@@ -2355,7 +2355,7 @@
     "released": "2026-12-01",
     "display_model": "Amazon Ergo",
     "phase": 2,
-    "score": 93,
+    "score": 89,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -2443,7 +2443,7 @@
     "released": "2026-12-03",
     "display_model": "MiniMax M4",
     "phase": 2,
-    "score": 100,
+    "score": 86,
     "score_notes": {
       "controls": {
         "mark": "ok",
@@ -2509,6 +2509,50 @@
       "sound": {
         "mark": "major",
         "note": "none"
+      }
+    }
+  },
+  {
+    "slug": "muse-ember-1-1",
+    "harness": "OpenRouter / Claude Code",
+    "run": "claude-code-openrouter__meta__muse-ember-1.1-free",
+    "requested": "meta/muse-ember-1.1:free",
+    "actual": "meta/muse-ember-1.1:free",
+    "effort": "high",
+    "duration_ms": 324918,
+    "input_tokens": 333075,
+    "cached_input_tokens": 511296,
+    "cache_write_tokens": 0,
+    "output_tokens": 36135,
+    "thinking_tokens": 14362,
+    "tokens_total": null,
+    "cost_usd": 0.0,
+    "html_bytes": 44452,
+    "note": "OpenRouter Claude Code fair cell on release day (2026-12-08): full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in a fresh empty sandboxed git cell via bench/run_cell.py claude-code-openrouter, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, 60-minute timer, no web tools, Claude Code on a Linux box (bubblewrap sandbox, the same box and isolation as minimax-m4 and glm-5.4). Meta Muse Ember 1.1 on OpenRouter's free tier, meta/muse-ember-1.1:free (served as meta/muse-ember-1.1-20261208:free, 1,048,576 context, quantization unknown); there is no paid endpoint for 1.1 yet (Meta has it free for one week). bench/or_proxy.py pinned the Meta endpoint (tag meta; Google Vertex also lists the model and was not used; fallbacks off); all 19 generations report provider Meta. Every request carried thinking adaptive with output_config.effort high and max_tokens 128000. No rate limits (19 of 19 requests returned 200, no 429s). The cell finished on its own (status done, exit 0, 19 turns, 324.9 s by Claude Code, 326.3 s wall): 18 tool calls (16 Bash, 2 Write), pacman.html 44,452 bytes. No web tools, no web fetch, no read outside the cell; git status shows only pacman.html. Cost is $0.00 because it ran on the free tier: OpenRouter's GET /api/v1/generation total_cost is 0 for all 19 generation ids (Claude Code's own $2.82 figure is a placeholder for a model it cannot price and was replaced with --rates 0,0,0,0). Tokens: 333,075 uncached input, 511,296 cache read, 0 cache write, 36,135 output (14,362 reasoning), matching the OpenRouter generation records. One attempt, no voided attempts, no smoke tests or canary on this key.",
+    "released": "2026-12-08",
+    "display_model": "Muse Ember 1.1",
+    "phase": 2,
+    "score": 84,
+    "score_notes": {
+      "controls": {
+        "mark": "ok",
+        "note": "arrows, WASD, Enter/Space/arrow/tap/click start, P/Space/Esc pause, M, R restart, swipe and on-screen D-pad, preventDefault, held direction buffered until the next open junction, corner assist within 0.34 tile, auto-pause on blur; a reversal waits for the next tile centre (under 0.13 s)"
+      },
+      "ghosts": {
+        "mark": "ok",
+        "note": "four arcade targeting rules incl. the Pinky/Inky up-quirk and no-up tiles, 7/20/7/20/5/20/5 waves with reversals, timer releases, fright with random turns, flashing and a 200-1600 chain, eyes home through the door and revive, no re-eat, tunnel slowdown; no Elroy; no freeze (live: longest static 2.3 s, all four ghosts roam 65-104 tiles)"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; live pac_path_tiles 256.3, no stuck events; Pac-Man only waits at walls for a valid key"
+      },
+      "maze": {
+        "mark": "ok",
+        "note": "28x31 (240+4 dots), 0 dead ends, 0/244 unreachable, symmetric, tunnel on row 14, door shut to Pac-Man; the layout is a custom, simplified arcade-style maze, not the arcade grid"
+      },
+      "sound": {
+        "mark": "minor",
+        "note": "waka, continuous siren that changes for fright and eyes, power, eat ghost, fruit, extra life, death, level clear, mute, master gain, gesture unlock; invented square-wave intro tune instead of the Pac-Man intro, waka is two sliding beeps, no separate eyes loop"
       }
     }
   }
