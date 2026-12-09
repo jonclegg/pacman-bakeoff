@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-09: add grok-bot-2026-12-09 (89) (PR #NN)
+
+- **What changed:** a new card, grok-bot-2026-12-09 (Grok Bot, dated 2026-12-09), scored 89 on v5 (v2 96, v3 98, 99 on v4). It is a user-supplied in-chat Grok Bot build, not a fair-cell run: Jon asked Grok Bot at 3:45 PM CT for a Pac-Man game in one HTML page, and it went to a background worker with a long, detailed spec prompt rather than the canonical PacBench prompt. The file arrived at 3:58 PM CT, so the card's 13.0 min is approximate wall time; tokens and cost are null because an in-chat build keeps no usage record, as on the other Grok Bot cards. The engine is arcade-grade: the classic 28x31 maze, four arcade ghost targeting rules with both up-quirks, a fixed 1/240 s step, a continuous siren, bonus fruit, the CHARACTER / NICKNAME attract screen and a level-clear flash; its one v2 mark is Sound minor (a C-major arpeggio intro). v5 costs it for sprite size: Pac-Man and the ghosts are arcade size (1.63 and 1.86 tiles), but the thick double-outline wall lines leave a 0.70-tile corridor, so both sprites cover the walls (fits 2.33 and 2.67). Scoring docs v2 to v5 gain its rows; ranks below it move down one.
+- **Operator:** none for the site. This card was judged by one reviewer, not two blind judges (no fresh model calls were available to the run); re-judge it the usual v5 way if that matters. Open PR #78 would remove the three older Grok Bot cards; this PR does not touch it.
+- **Cost:** none. No model run: the game was supplied as a file.
+
 ## 2026-12-08: add muse-ember-1-1 (84) (PR #77)
 
 - **What changed:** a new card, `muse-ember-1-1` (Meta Muse Ember 1.1, released 2026-12-08), scored 84 on v5 (v3 98, 90 on v4). It is a clean engine in a custom, simplified arcade-style maze: four arcade ghost targeting rules, fright chain, a bonus fruit that pays, a level-clear flash and an animated siren. v5 costs it for a Pac-Man wider than its corridors (fit 1.40), small ghosts (0.78 tiles), a custom maze layout and a page full of chrome (logo, button toolbar, how-to text). It ran on OpenRouter's free tier, so the card shows $0. Scoring docs v2 to v5 gain its rows; ranks below it move down one. `bench/or_proxy.py` gains a provider pin for `meta/muse-ember-1.1:free` (Meta's own endpoint).
