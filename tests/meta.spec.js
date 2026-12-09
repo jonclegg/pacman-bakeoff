@@ -38,7 +38,7 @@ test("two cards for the same model fail validation", async ({ page }) => {
 });
 
 test("every entry ran at high effort, or its harness has no effort setting", () => {
-  const noEffortSetting = ["Cursor Cloud", "Grok Bot"];
+  const noEffortSetting = ["Cursor Cloud"];
   const allowed = (entry) => entry.effort === "high" || (entry.effort === null && noEffortSetting.includes(entry.harness));
   expect(gallery.META.filter((entry) => !allowed(entry)).map((entry) => entry.slug)).toEqual([]);
 });
