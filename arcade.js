@@ -174,10 +174,10 @@ async function init() {
   if (!similarityResponse.ok) throw new Error(`similarity.json: HTTP ${similarityResponse.status}`);
   loadSimilarity(await similarityResponse.json(), entries);
 
-  const harnesses = [...new Set(entries.map((entry) => entry.harness))];
+  const harnesses = [...new Set(entries.map(cardHarness))];
   const colors = new Map(harnesses.map((harness, i) => [harness, HARNESS_COLORS[i % HARNESS_COLORS.length]]));
 
-  cards = entries.map((entry, i) => buildCard(entry, i, colors.get(entry.harness)));
+  cards = entries.map((entry, i) => buildCard(entry, i, colors.get(cardHarness(entry))));
   ui.grid.append(...cards.map((card) => card.el));
   buildModelFilter();
   ui.modelBoxes = [...ui.modelsList.querySelectorAll("input")];
@@ -185,6 +185,12 @@ async function init() {
   applyFilters();
   const playing = cardFromHash();
   if (playing) showPlay(playing.entry);
+}
+
+// The card names only the agent harness ("Gemini API (proxy) / Claude Code" shows as "Claude Code");
+// the full route stays in the details panel.
+function cardHarness(entry) {
+  return entry.harness.split(" / ").at(-1);
 }
 
 function buildCard(entry, index, color) {
@@ -202,7 +208,7 @@ function buildCard(entry, index, color) {
 
   const top = h("div", "cab-top");
   const harness = h("span", "cab-harness");
-  harness.append(ghostIcon(), document.createTextNode(entry.harness));
+  harness.append(ghostIcon(), document.createTextNode(cardHarness(entry)));
   const scored = entry.score != null;
   const score = h("span", "cab-score");
   score.setAttribute("aria-label", scored ? `Score ${entry.score} of 100` : "Not scored yet");
