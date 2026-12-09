@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
-## 2026-12-08: one plain harness name per card, Grok Bot removed (PR #TBD)
+## 2026-12-08: one plain harness name per card, Grok Bot removed (PR #78)
 
 - **What changed:** the home-page cards now name only the agent harness, so "Gemini API (proxy) / Claude Code", "Bedrock (proxy) / Claude Code", "OpenRouter / Claude Code" and "Meta Model API / Claude Code" all read "Claude Code" in the same color as the direct Claude Code runs. The full route still shows in DETAILS. `prelude-9b-base` keeps its NON-STANDARD label on the card (its harness now reads "self-hosted vLLM / NON-STANDARD completion harness (base model, best-of-N)"). The three Grok Bot cards (`grok-bot`, `grok-bot-2026-10-07`, `grok-bot-2026-10-08`) are gone; `entries/similarity.json` is regenerated without them, so some lookalike lists change. The scoring docs keep their historical rows.
 - **Operator:** none.
