@@ -2424,5 +2424,49 @@
         "note": "waka, continuous siren that changes for fright and eyes, power, eat ghost, fruit, extra life, death, level clear, mute, master gain, gesture unlock; invented square-wave intro tune instead of the Pac-Man intro, waka is two sliding beeps, no separate eyes loop"
       }
     }
+  },
+  {
+    "slug": "grok-bot-2026-12-09",
+    "harness": "Grok Bot",
+    "run": "grok-bot",
+    "requested": "grok-bot",
+    "actual": "grok-bot",
+    "effort": null,
+    "duration_ms": 780000,
+    "input_tokens": null,
+    "cached_input_tokens": null,
+    "cache_write_tokens": null,
+    "output_tokens": null,
+    "thinking_tokens": null,
+    "tokens_total": null,
+    "cost_usd": null,
+    "html_bytes": 37438,
+    "note": "in-chat build supplied by the user on 2026-12-09 (pacman.html, 37.4 KB). Jon asked Grok Bot at 3:45 PM CT for a Pac-Man game in a single HTML page; Grok Bot handed it to a background worker with a long, detailed spec prompt (classic 28x31 maze, arcade ghost targeting, fright, fruit, WebAudio, HiDPI, fixed timestep), not the canonical PacBench prompt. The file was delivered at 3:58 PM CT, so duration_ms 780000 is approximate wall time (about 13 min), including the hand-off. Tokens and cost are unknown: an in-chat build keeps no usage record, the same as the other Grok Bot cards. Not a fair-cell run. The underlying model version is not recorded. The grok-bot, Grok Bot 10/7/2026 and Grok Bot 10/8/2026 cards are separate, earlier builds.",
+    "released": "2026-12-09",
+    "display_model": "Grok Bot",
+    "phase": 4,
+    "score": 89,
+    "score_notes": {
+      "controls": {
+        "mark": "ok",
+        "note": "arrows, WASD, Enter/Space/arrow/tap/click start, P/Esc pause, M mute, on-screen pause and mute buttons, swipe, preventDefault, held-key stack with a 1.2 s turn buffer, instant reverse, late-turn cornering up to 0.34 tile, auto-pause on blur and hidden tab; no mid-game restart key"
+      },
+      "ghosts": {
+        "mark": "ok",
+        "note": "four arcade targeting rules incl. the Pinky/Inky up-quirk and the 4 no-up tiles, 7/20/7/20/5/20/5 waves with reversals, dot counters 0/30/60 + 4 s idle release + 7/17/32 global counter after a death, two-stage Elroy, fright reversal with random turns, flashing and a 200-1600 chain, eyes home and revive in 1.5-3.1 s from 6 starts, tunnel slowdown; no freeze (fixed 1/240 s step); live: all four ghosts move, longest static 4.2 s (house waits)"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; fixed 1/240 s step, same distance at 30-240 fps; live pac_path_tiles 250.7, no stuck events"
+      },
+      "maze": {
+        "mark": "ok",
+        "note": "classic 28x31, identical to grok-bot-2026-10-08's grid, 0 dead ends, 0/244 unreachable, symmetric, tunnel on row 14, door shut to Pac-Man"
+      },
+      "sound": {
+        "mark": "minor",
+        "note": "master gain, gesture unlock, alternating waka, power, continuous siren that speeds up as dots are eaten, fright and eyes variants, eat ghost, fruit, extra life, death, level clear, mute; the intro is a 28-note C-major square-wave arpeggio with a triangle bass line, not the Pac-Man tune"
+      }
+    }
   }
 ]

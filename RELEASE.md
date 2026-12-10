@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-09: add grok-bot-2026-12-09 (89) (PR #79)
+
+- **What changed:** a new card, grok-bot-2026-12-09 (Grok Bot, dated 2026-12-09), scored 89 on v5 (v2 96, v3 98, 99 on v4). It is a user-supplied in-chat Grok Bot build, not a fair-cell run: Jon asked Grok Bot at 3:45 PM CT for a Pac-Man game in one HTML page, and it went to a background worker with a long, detailed spec prompt rather than the canonical PacBench prompt. The file arrived at 3:58 PM CT, so the card's 13.0 min is approximate wall time; tokens and cost are null because an in-chat build keeps no usage record, as on the other Grok Bot cards. The engine is arcade-grade: the classic 28x31 maze, four arcade ghost targeting rules with both up-quirks, a fixed 1/240 s step, a continuous siren, bonus fruit, the CHARACTER / NICKNAME attract screen and a level-clear flash; its one v2 mark is Sound minor (a C-major arpeggio intro). v5 costs it for sprite size: Pac-Man and the ghosts are arcade size (1.63 and 1.86 tiles), but the thick double-outline wall lines leave a 0.70-tile corridor, so both sprites cover the walls (fits 2.33 and 2.67). Scoring docs v2 to v5 gain its rows; ranks below it move down one.
+- **Operator:** none for the site. This card was judged by one reviewer, not two blind judges (no fresh model calls were available to the run); re-judge it the usual v5 way if that matters. Open PR #78 would remove the three older Grok Bot cards; this PR does not touch it.
+- **Cost:** none. No model run: the game was supplied as a file.
+
 ## 2026-12-08: one plain harness name per card, Grok Bot removed (PR #78)
 
 - **What changed:** the home-page cards now name only the agent harness, so "Gemini API (proxy) / Claude Code", "Bedrock (proxy) / Claude Code", "OpenRouter / Claude Code" and "Meta Model API / Claude Code" all read "Claude Code" in the same color as the direct Claude Code runs. The full route still shows in DETAILS. `prelude-9b-base` keeps its NON-STANDARD label on the card (its harness now reads "self-hosted vLLM / NON-STANDARD completion harness (base model, best-of-N)"). The three Grok Bot cards (`grok-bot`, `grok-bot-2026-10-07`, `grok-bot-2026-10-08`) are gone; `entries/similarity.json` is regenerated without them, so some lookalike lists change. The scoring docs keep their historical rows.
