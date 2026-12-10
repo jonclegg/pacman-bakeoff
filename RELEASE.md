@@ -8,6 +8,12 @@ Newest first. Each entry: date, PR, what changed for gallery visitors, what an o
 - **Operator:** none for the site. This card was judged by one reviewer, not two blind judges (no fresh model calls were available to the run); re-judge it the usual v5 way if that matters. Open PR #78 would remove the three older Grok Bot cards; this PR does not touch it.
 - **Cost:** none. No model run: the game was supplied as a file.
 
+## 2026-12-08: one plain harness name per card, Grok Bot removed (PR #78)
+
+- **What changed:** the home-page cards now name only the agent harness, so "Gemini API (proxy) / Claude Code", "Bedrock (proxy) / Claude Code", "OpenRouter / Claude Code" and "Meta Model API / Claude Code" all read "Claude Code" in the same color as the direct Claude Code runs. The full route still shows in DETAILS. `prelude-9b-base` keeps its NON-STANDARD label on the card (its harness now reads "self-hosted vLLM / NON-STANDARD completion harness (base model, best-of-N)"). The three Grok Bot cards (`grok-bot`, `grok-bot-2026-10-07`, `grok-bot-2026-10-08`) are gone; `entries/similarity.json` is regenerated without them, so some lookalike lists change. The scoring docs keep their historical rows.
+- **Operator:** none.
+- **Cost:** none.
+
 ## 2026-12-08: add muse-ember-1-1 (84) (PR #77)
 
 - **What changed:** a new card, `muse-ember-1-1` (Meta Muse Ember 1.1, released 2026-12-08), scored 84 on v5 (v3 98, 90 on v4). It is a clean engine in a custom, simplified arcade-style maze: four arcade ghost targeting rules, fright chain, a bonus fruit that pays, a level-clear flash and an animated siren. v5 costs it for a Pac-Man wider than its corridors (fit 1.40), small ghosts (0.78 tiles), a custom maze layout and a page full of chrome (logo, button toolbar, how-to text). It ran on OpenRouter's free tier, so the card shows $0. Scoring docs v2 to v5 gain its rows; ranks below it move down one. `bench/or_proxy.py` gains a provider pin for `meta/muse-ember-1.1:free` (Meta's own endpoint).
