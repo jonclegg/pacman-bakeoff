@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
+## 2026-12-11: add gpt-6.3-astra (77) (PR #80)
+
+- **What changed:** a new card, `gpt-6.3-astra` (GPT-6.3 Astra, released 2026-12-11), scored 77 on v5 (v3 93, v2 89). The model declined to recreate Pac-Man and built an original maze chase, Foxbyte (a pixel-art fox, four bats and power stars on its own maze), the second card after claude-fable-5-2 to do so. The engine is sound (fixed 1/120 s step, no dead ends, four distinct chase rules, eyes that get home, a bonus crystal that pays, a level-clear flash), but every visual check except the dots is major because it doesn't look like Pac-Man (−21), and three minors cost it in v2 (no pre-turn cornering, a timer-only house release restarted every life, no siren). Scoring docs v2 to v5 gain its rows; ranks below it move down one.
+- **Operator:** none for the site. This card was judged by one reviewer, not two blind judges (no fresh model calls were available to the run); re-judge it the usual v5 way if that matters.
+- **Cost:** $1.72. One Codex API-key fair cell on the Mac at OpenAI Standard rates (4.7 min, 279,272 input tokens of which 199,196 cached and 30,656 cache writes, 23,363 output of which 3,888 reasoning). No smoke test, no voided attempts. Scoring ran locally in headless Chromium with no model spend.
+
 ## 2026-12-09: add grok-bot-2026-12-09 (89) (PR #79)
 
 - **What changed:** a new card, grok-bot-2026-12-09 (Grok Bot, dated 2026-12-09), scored 89 on v5 (v2 96, v3 98, 99 on v4). It is a user-supplied in-chat Grok Bot build, not a fair-cell run: Jon asked Grok Bot at 3:45 PM CT for a Pac-Man game in one HTML page, and it went to a background worker with a long, detailed spec prompt rather than the canonical PacBench prompt. The file arrived at 3:58 PM CT, so the card's 13.0 min is approximate wall time; tokens and cost are null because an in-chat build keeps no usage record, as on the other Grok Bot cards. The engine is arcade-grade: the classic 28x31 maze, four arcade ghost targeting rules with both up-quirks, a fixed 1/240 s step, a continuous siren, bonus fruit, the CHARACTER / NICKNAME attract screen and a level-clear flash; its one v2 mark is Sound minor (a C-major arpeggio intro). v5 costs it for sprite size: Pac-Man and the ghosts are arcade size (1.63 and 1.86 tiles), but the thick double-outline wall lines leave a 0.70-tile corridor, so both sprites cover the walls (fits 2.33 and 2.67). Scoring docs v2 to v5 gain its rows; ranks below it move down one.
