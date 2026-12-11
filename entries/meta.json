@@ -2468,5 +2468,50 @@
         "note": "master gain, gesture unlock, alternating waka, power, continuous siren that speeds up as dots are eaten, fright and eyes variants, eat ghost, fruit, extra life, death, level clear, mute; the intro is a 28-note C-major square-wave arpeggio with a triangle bass line, not the Pac-Man tune"
       }
     }
+  },
+  {
+    "slug": "gpt-6.3-astra",
+    "harness": "Codex",
+    "run": "codex-apikey__gpt-6.3-astra",
+    "requested": "gpt-6.3-astra",
+    "actual": "gpt-6.3-astra",
+    "effort": "high",
+    "duration_ms": 284700,
+    "input_tokens": 279272,
+    "cached_input_tokens": 199196,
+    "cache_write_tokens": 30656,
+    "output_tokens": 23363,
+    "thinking_tokens": 3888,
+    "tokens_total": 302635,
+    "cost_usd": 1.7161184,
+    "html_bytes": 37212,
+    "note": "Codex API-key fair cell run on 2026-12-11, release day (API-key auth, not ChatGPT login), metered at OpenAI Standard rates, run on Jon's Mac. Fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in an empty git cell (5e194300-1092-4656-9d51-31ef57f29300) via bench/run_cell.py codex-apikey. Codex CLI 0.159.2, codex exec --ephemeral --json, model gpt-6.3-astra, reasoning effort high, web_search disabled, network off in the cell's permission profile, no --sandbox and no --search, 60-minute cap. The model declined to recreate Pac-Man: its first message says it can't recreate Pac-Man or its characters, so it built an original maze chase with the same mechanics, Foxbyte (a fox, four bats and power stars on its own maze), delivered as pacman.html. The card is that game, unedited. Codex logged that local model metadata for gpt-6.3-astra was missing and used fallback metadata (same warning as gpt-6.2-astra); the exec model flag was gpt-6.3-astra and no other model id appears in the transcript. The run ended on its own in 284.7 s (exit 0): 9 shell commands (node checks of its own maze and game logic) and 4 apply_patch edits; it found no browser to look at the page with, and it read nothing outside the cell (git status shows only pacman.html). cost_usd is the turn.completed aggregate usage at OpenAI Standard short-context rates per 1M tokens (openai.com/index/introducing-gpt-6-3-astra and developers.openai.com/api/docs/pricing, read 2026-12-11, unchanged from GPT-6.2 Astra: $8 input, $0.40 cached input, $10 cache writes (30-minute retention), $40 output). Cache-write tokens are included in input_tokens; uncached input is input minus cached minus cache write (49420). Reasoning tokens are included in output_tokens. The whole-turn aggregate is 279272 input tokens, just above the 272000 long-context threshold, but it sums at least 14 requests (13 tool calls and the final answer), each well under it, so long-context rates were not applied. No regional uplift. One attempt, no smoke test. Scored 77 on v5 by one reviewer, not two blind judges (no fresh model calls were available to this run).",
+    "released": "2026-12-11",
+    "display_model": "GPT-6.3 Astra",
+    "phase": 1,
+    "score": 77,
+    "score_summary": "not Pac-Man: the model declined to clone it and built an original maze chase",
+    "score_notes": {
+      "controls": {
+        "mark": "minor",
+        "note": "arrows, WASD, Enter/Space/click start (an arrow or swipe on the title starts and keeps its direction), P/Esc pause, M mute (saved), on-screen pause and sound buttons, swipe with touch-action: none, key-repeat filter on every key, preventDefault on game keys (no page scroll), buffered turns that never expire, instant reverse, 0.24-tile late-turn snap, auto-pause on blur and hidden tab; no pre-turn cornering, no mid-game restart, turns pressed while paused are dropped"
+      },
+      "ghosts": {
+        "mark": "minor",
+        "note": "four distinct rules on a re-themed cast (bats): the red one chases by shortest path to the player's tile (BFS, not the arcade's straight-line target), 4 ahead (no up-quirk), 2 \u00d7 (3 ahead) \u2212 red, and one that runs to its corner within 7 tiles; 6/17/5/19/4/24/3 s waves with reversals (shorter than the arcade's), fright 7.5 s falling 0.45 s a level to a 3 s floor, flashes under 2 s, random turns, 200\u20131600 chain; eyes home from 200/200 random starts in \u22643.1 s and revive unfrightened (no re-eat); speed-only Elroy under 40 dots; tunnel slowdown; no freeze (fixed 1/120 s step); timer-only house release (0/2.2/6.2/10.4 s) restarted every life, so the fourth bat is often still home when a life ends (live: it flew 31 tiles against 166\u2013412 for the other three)"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; fixed 1/120 s step, 6.75 tiles/s; a bot with the bats parked clears levels 1\u20133 in 64, 64 and 62 s; live 90 s run: 320 path tiles, no stuck events"
+      },
+      "maze": {
+        "mark": "ok",
+        "note": "its own 31\u00d729 layout (a mirrored half), not the arcade maze; 335 pellets (331 + 4 power stars), 0 dead ends, 0/335 unreachable, symmetric, wrapping tunnel on row 13, house shut to the player"
+      },
+      "sound": {
+        "mark": "minor",
+        "note": "master gain, context created in a gesture, mute saved; alternating two-tone pellet blips, power star, eat bat, death, extra life, bonus, level clear, game over, pause chirps; no continuous siren and no fright or eyes loop; a generic five-note arpeggio instead of the Pac-Man intro"
+      }
+    }
   }
 ]
