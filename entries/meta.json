@@ -2513,5 +2513,49 @@
         "note": "master gain, context created in a gesture, mute saved; alternating two-tone pellet blips, power star, eat bat, death, extra life, bonus, level clear, game over, pause chirps; no continuous siren and no fright or eyes loop; a generic five-note arpeggio instead of the Pac-Man intro"
       }
     }
+  },
+  {
+    "slug": "deepseek-v4.1-flash-1214",
+    "harness": "OpenRouter / Claude Code",
+    "run": "claude-code-openrouter__deepseek--deepseek-v4.1-flash-1214",
+    "requested": "deepseek/deepseek-v4.1-flash-1214",
+    "actual": "deepseek/deepseek-v4.1-flash-1214",
+    "effort": "high",
+    "duration_ms": 1877465,
+    "input_tokens": 277445,
+    "cached_input_tokens": 18882496,
+    "cache_write_tokens": 0,
+    "output_tokens": 220846,
+    "thinking_tokens": 140151,
+    "tokens_total": null,
+    "cost_usd": 0.23077184,
+    "html_bytes": 74361,
+    "note": "OpenRouter Claude Code fair cell on release day (2026-12-14): full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in an empty sandboxed git cell via bench/run_cell.py claude-code-openrouter, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, 60-minute timer, no web tools, Claude Code 2.1.333 on a Linux box (bubblewrap sandbox, the same box and isolation as minimax-m4, glm-5.4 and muse-ember-1-1). DeepSeek's Dec 14 2026 revision of V4.1 Flash (dated id deepseek/deepseek-v4.1-flash-1214, served as deepseek/deepseek-v4.1-flash-20261214), a separate card from deepseek-v4.1-flash and deepseek-v4.1-flash-1017. Provider: Cloudflare via OpenRouter, not DeepSeek's own endpoint (quantization unknown, 1,048,576 context). bench/or_proxy.py pinned the Cloudflare endpoint (tag cloudflare, fallbacks off) and all 98 responses report provider Cloudflare. Voided attempt 1 (2026-12-14, 1.4 s, no game, $0): the first try pinned DeepSeek's endpoint and OpenRouter refused every request with 400 \"Filter by Guardrails removed deepseek (Paid model training violation (account settings))\", because the account's privacy setting bars endpoints that train on prompts; Jon left the setting alone and chose Cloudflare, and attempt 2 is the only run that counts. Attempt 2 was one try: 3 of 101 requests got a 429 and were retried by Claude Code (no generation record, not billed), the other 98 returned 200 and the cell finished on its own (status done, exit 0, 99 turns, 1,877 s by Claude Code, 1,878.9 s wall). Claude Code 2.1.333 does not know this model (claude-code:unrecognized_model, costBasis unknown) and reported a placeholder total_cost_usd of 16.35, so cost_usd is Claude Code's token totals (277,445 uncached input, 18,882,496 cache-read, 220,846 output, of which 140,151 reasoning) at the listed Cloudflare rates ($0.15 input, $0.003 cache read, $0.60 output per 1M; openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1214/endpoints, read 2026-12-14). It equals the sum of OpenRouter's GET /api/v1/generation total_cost over the 98 generations ($0.230772) and the OpenRouter key's usage delta for the run ($0.230772). The model wrote pacman.html in one Write, then spent 98 more turns (56 Bash, 25 Read, 15 Edit, 1 Write in all) patching it and driving it with Playwright and the system Chrome for screenshots, fright, lifecycle, input and autopilot tests; it left only pacman.html in git status. No web tools; its Bash only touched the sandbox temp dir, system Chrome and Playwright, and one Read of a file outside the cell was denied.",
+    "released": "2026-12-14",
+    "display_model": "DeepSeek V4.1 Flash 1214",
+    "phase": 2,
+    "score": 85,
+    "score_notes": {
+      "controls": {
+        "mark": "minor",
+        "note": "arrows, WASD, Enter/Space/click/tap start, P/Esc, M, key-repeat filter, buffered turns, instant reverse, auto-pause on blur, no page scroll; no touch or swipe steering (a tap only starts) and no mid-game restart"
+      },
+      "ghosts": {
+        "mark": "ok",
+        "note": "four targeting rules incl. both up-quirks, 7/20/7/20/5/20/5 waves, Elroy, dot-count release, fright reversal with a 200\u20131600 chain, eyes home and revive unfrightened, tunnel slowdown, fixed 1/120 s step so no freeze at any fps"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; 268 path tiles in 90 s"
+      },
+      "maze": {
+        "mark": "ok",
+        "note": "classic 28\u00d731 (240+4), 0 dead ends, 0/244 unreachable, symmetric"
+      },
+      "sound": {
+        "mark": "minor",
+        "note": "master bus, continuous siren with fright and eyes variants, waka, full effect set, mute; the intro is an invented square-wave fanfare, not the Pac-Man tune, and the waka is two sliding tones"
+      }
+    }
   }
 ]
