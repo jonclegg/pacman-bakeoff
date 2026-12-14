@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
-## 2026-12-14: add deepseek-v4.1-flash-1214 (85) (PR #PRN)
+## 2026-12-14: add deepseek-v4.1-flash-1214 (85) (PR #81)
 
 - **What changed:** a new card, `deepseek-v4.1-flash-1214` (DeepSeek V4.1 Flash 1214, released 2026-12-14), scored 85 on v5 (v3 97, 95 on v4, v2 93). It is a separate card from deepseek-v4.1-flash and deepseek-v4.1-flash-1017. The engine is the arcade's: the classic 28×31 maze, four targeting rules with both up-quirks, the wave and Elroy tables, a fright chain, eyes that get home and revive, a fixed 1/120 s step and a bonus cherry that pays 100. v5 costs it for sprites bigger than its corridors (Pac-Man fit 1.38, ghosts 1.53, a combined −10 floor) and a page of chrome around the playfield (glow frame, key-help toolbar, LEVEL label); two v2 minors (no touch steering, an invented intro) also apply. Scoring docs v2 to v5 gain its rows; ranks below it move down one. `bench/or_proxy.py` gains a provider pin for `deepseek/deepseek-v4.1-flash-1214` (Cloudflare).
 - **Operator:** none for the site. This card was judged by one reviewer, not two blind judges (no fresh model calls were available to the run); re-judge it the usual v5 way if that matters. It ran on Cloudflare via OpenRouter, not DeepSeek's own endpoint: OpenRouter's account guardrail refused DeepSeek's endpoint ("Paid model training violation"), and Jon chose Cloudflare and left the privacy setting alone.
