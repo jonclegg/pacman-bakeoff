@@ -921,6 +921,8 @@ function syncPlayFromHash() {
 }
 
 function showPlay(entry) {
+  // A fresh open hands the keyboard to the game; switching games keeps focus on BACK (see mountPlayFrame).
+  const freshOpen = ui.play.hidden;
   // Back/forward can switch games under an open dialog; never show the old game's details.
   if (ui.details.open) ui.details.close();
   const name = displayName(entry);
@@ -938,7 +940,7 @@ function showPlay(entry) {
   for (const el of ui.gallery) el.inert = true;
   const src = entryUrl(entry);
   if (ui.playFrame?.dataset.src !== src) {
-    mountPlayFrame(src, `${name} game`);
+    mountPlayFrame(src, `${name} game`, freshOpen);
     // Wooten Labs' tracker (wooten-labs.com/w.js), added to this page when it is published there.
     window.wl?.track("play_entry", { entry_slug: entry.slug, entry_name: name });
   }
@@ -946,18 +948,49 @@ function showPlay(entry) {
   ui.playBack.focus();
 }
 
-function mountPlayFrame(src, title) {
+function mountPlayFrame(src, title, focusOnLoad = false) {
   ui.playFrame?.remove();
   const frame = document.createElement("iframe");
   frame.className = "play-frame";
   frame.title = title;
   frame.dataset.src = src;
+  frame.addEventListener("load", () => {
+    const win = frame.contentWindow;
+    // Chrome fires a load for the initial about:blank document; wait for the game's own page.
+    if (ui.playFrame !== frame || !win || win.location.href === "about:blank") return;
+    keepPlayFrameFocusable(frame);
+    if (focusOnLoad) focusPlayFrame(frame);
+  });
   ui.play.append(frame);
   // Replace the frame's initial document so this load is not its own
   // session-history entry. Assigning iframe.src pushes one, and the
   // matching src="about:blank" on close turns the gallery white on iOS.
   frame.contentWindow.location.replace(new URL(src, location.href).href);
   ui.playFrame = frame;
+}
+
+// Gives the keyboard to the game, but only while focus is still on BACK (or nowhere): a
+// reader who has already moved on, to DETAILS or a Tab stop, keeps their place.
+function focusPlayFrame(frame) {
+  const active = document.activeElement;
+  if (active && active !== document.body && active !== ui.playBack) return;
+  frame.focus({ preventScroll: true });
+  frame.contentWindow?.focus();
+}
+
+// Some games cancel pointerdown on their own screen, which also cancels the browser's focus
+// change, so a click would leave focus on BACK and the arrow keys would never reach the game.
+// A capture listener on the game's window refocuses the frame before the game sees the click.
+function keepPlayFrameFocusable(frame) {
+  const win = frame.contentWindow;
+  win.addEventListener(
+    "pointerdown",
+    () => {
+      if (document.activeElement !== frame) frame.focus({ preventScroll: true });
+      win.focus();
+    },
+    true
+  );
 }
 
 function closePlaySurface() {
