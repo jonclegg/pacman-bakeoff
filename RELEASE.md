@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
-## 2026-12-17: add mistral-5-flash (81) (PR #PRN)
+## 2026-12-17: add mistral-5-flash (81) (PR #84)
 
 - **What changed:** a new card, `mistral-5-flash` (Mistral 5 Flash, released 2026-12-17), scored 81 on v5 (v4 81, v3 92, v2 90). The engine runs on a fixed 1/120 s step in a symmetric 28×31 maze of its own design (277+4 dots, 0 dead ends), with four targeting rules, the arcade wave table, fright chains and a bonus fruit that pays; two v2 minors (Ghosts: timer-only house release, no Elroy or tunnel slowdown, a revived ghost re-frightened in the same power pellet; Sound: an invented start jingle). The visual check costs it 16 (a non-arcade maze of filled blocks and a NEON MAZE cabinet page with a button toolbar) and the extras give back 5 (fruit, a title line-up, the level-clear flash). Its sprites fit their corridors but are small (0.78 and 0.81 tiles), and the v5 floors match the judge. Scoring docs v2 to v5 gain its rows; ranks below it move down one. `bench/or_proxy.py` gains a provider pin for `mistralai/mistral-5-flash` (Mistral, tag `mistral/zdr`).
 - **Operator:** none for the site. This card was judged by one reviewer, not two blind judges (no fresh model calls were available to the run); re-judge it the usual v5 way if that matters. It ran on the same box at the same time as mistral-5-nano, in its own folder and with its own proxy port.
