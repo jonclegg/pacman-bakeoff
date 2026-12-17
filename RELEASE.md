@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
-## 2026-12-17: add mistral-5-nano (58) (PR #PRN)
+## 2026-12-17: add mistral-5-nano (58) (PR #83)
 
 - **What changed:** a new card, `mistral-5-nano` (Mistral 5 Nano, released 2026-12-17), scored 58 (v2 58; two major marks, so the v3–v5 adjustments don't apply). It is a working chase game in an invented maze with two major faults. Ghosts: an eaten Blinky revives at its start tile below the ghost house, where its exit step can only go up into a wall, so it stays frozen in place until the next death or level. Maze: 16 dead ends, an asymmetric bottom, sealed black voids beside the tunnel, and every death refills all the dots. Controls (no turn buffer) and Sound (short beeps, no siren or intro) are minor; Pac-Man never gets stuck, the level clear works, and keys reach it in the gallery in Chromium and WebKit. Scoring docs v2 to v5 gain its rows; ranks below it move down one.
 - **Operator:** none for the site. This card was judged by one reviewer, not two blind judges (no fresh model calls were available to the run); re-judge it the usual way if that matters. The run.py tracker can't see this Pac-Man's pale yellow, so the live play numbers come from a scratch copy with the v4 `window.__probe` hook (the shipped file is untouched).
