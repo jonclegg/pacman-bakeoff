@@ -2601,5 +2601,49 @@
         "note": "short square-wave beeps for start, chomp, power, eat ghost, death and level clear, mute; no siren, no intro tune, no fright loop"
       }
     }
+  },
+  {
+    "slug": "mistral-5-flash",
+    "harness": "OpenRouter / Claude Code",
+    "run": "claude-code-openrouter__mistralai--mistral-5-flash",
+    "requested": "mistralai/mistral-5-flash",
+    "actual": "mistralai/mistral-5-flash",
+    "effort": "high",
+    "duration_ms": 536583,
+    "input_tokens": 43894,
+    "cached_input_tokens": 3194368,
+    "cache_write_tokens": 0,
+    "output_tokens": 78267,
+    "thinking_tokens": 38833,
+    "tokens_total": null,
+    "cost_usd": 0.06801857,
+    "html_bytes": 52483,
+    "note": "OpenRouter Claude Code fair cell on release day (2026-12-17): full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in an empty sandboxed git cell via bench/run_cell.py claude-code-openrouter, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, 60-minute timer, no web tools, Claude Code 2.1.333 on a Linux box (bubblewrap sandbox, the same box and isolation as deepseek-v4.1-flash-1214, minimax-m4 and glm-5.4). Mistral 5 Flash (mistralai/mistral-5-flash, 1,048,576 context), run alongside but isolated from mistral-5-nano (own folder, own proxy port). Provider: Mistral via OpenRouter (endpoint tag mistral/zdr, zero data retention); bench/or_proxy.py pinned that endpoint with fallbacks off and all 104 assistant messages report provider Mistral. One try: 48 requests, all 200, no retries; the cell finished on its own (status done, exit 0, 48 turns, 536.6 s by Claude Code, 537.9 s wall). Claude Code 2.1.333 does not know this model (costBasis unknown) and reported a placeholder total_cost_usd of 3.77, so cost_usd is Claude Code's token totals (43,894 uncached input, 3,194,368 cache-read, 78,267 output, of which 38,833 reasoning) at the listed Mistral rates ($0.105 input, $0.0125 cache read, $0.30 output per 1M; openrouter.ai/api/v1/models/mistralai/mistral-5-flash/endpoints, read 2026-12-17). It equals the sum of OpenRouter's GET /api/v1/generation total_cost over the 48 generations ($0.068019), whose token counts match Claude Code's. The key's usage delta is not a clean check because the mistral-5-nano cell shared the key at the same time. The model wrote pacman.html in one Write after drafting the maze in node, then spent 47 more turns (32 Bash, 8 Read, 6 Edit in all) patching it and driving it in node vm stubs and headless system Chrome for screenshots and logic tests; it left only pacman.html in git status. No web tools; its Bash only touched the cell, the sandbox temp dir and system Chrome.",
+    "released": "2026-12-17",
+    "display_model": "Mistral 5 Flash",
+    "phase": 2,
+    "score": 81,
+    "score_notes": {
+      "controls": {
+        "mark": "ok",
+        "note": "arrows, WASD, Enter/Space/click/tap start, P/Esc pause, M mute, swipe and an on-screen D-pad on touch screens, 0.55 s buffered turn, instant reverse mid-tile, New game button restarts mid-game, auto-pause on a hidden tab; in-gallery keys pass in Chromium and WebKit"
+      },
+      "ghosts": {
+        "mark": "minor",
+        "note": "four targeting rules incl. Pinky's up-quirk (not Inky's), 7/20/7/20/5/20/5 waves with reversals, fright reversal, flashing and a 200\u20131600 chain, eyes home and revive, fixed 1/120 s step so no freeze; timer-only house release, no Elroy, no tunnel slowdown, and a ghost revived during the same power pellet comes out frightened again and can be eaten twice"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; 301 path tiles in 90 s"
+      },
+      "maze": {
+        "mark": "ok",
+        "note": "28\u00d731 custom simplified layout (277+4 dots, not the arcade grid), 0 dead ends, 0/281 unreachable, symmetric"
+      },
+      "sound": {
+        "mark": "minor",
+        "note": "master gain, continuous siren that changes pitch for fright, two-tone waka, power, eat ghost, fruit, extra life, death, level clear, mute; the start jingle is a four-note arpeggio, not the Pac-Man intro, and eyes have no sound"
+      }
+    }
   }
 ]
