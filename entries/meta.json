@@ -2557,5 +2557,49 @@
         "note": "master bus, continuous siren with fright and eyes variants, waka, full effect set, mute; the intro is an invented square-wave fanfare, not the Pac-Man tune, and the waka is two sliding tones"
       }
     }
+  },
+  {
+    "slug": "mistral-5-nano",
+    "harness": "OpenRouter / Claude Code",
+    "run": "claude-code-openrouter__mistralai--mistral-5-nano",
+    "requested": "mistralai/mistral-5-nano",
+    "actual": "mistralai/mistral-5-nano",
+    "effort": "high",
+    "duration_ms": 208943,
+    "input_tokens": 76717,
+    "cached_input_tokens": 1827840,
+    "cache_write_tokens": 0,
+    "output_tokens": 63683,
+    "thinking_tokens": 39917,
+    "tokens_total": null,
+    "cost_usd": 0.02500409,
+    "html_bytes": 37475,
+    "note": "OpenRouter Claude Code fair cell on release day (2026-12-17): full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in an empty sandboxed git cell via bench/run_cell.py claude-code-openrouter, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, 60-minute timer, no web tools, Claude Code 2.1.333 on a Linux box (bubblewrap sandbox, the same box and isolation as deepseek-v4.1-flash-1214, glm-5.4 and muse-ember-1-1). Mistral's Dec 17 2026 small model (id mistralai/mistral-5-nano, served as mistralai/mistral-5-nano-20261217). Provider: Mistral via OpenRouter (endpoint mistral/zdr, zero data retention, 1,048,576 context, quantization unknown), the only endpoint listed; bench/or_proxy.py pinned the Mistral vendor endpoints with fallbacks off and all 37 generations report provider Mistral. One try: all 37 requests returned 200 and the cell finished on its own (status done, exit 0, 39 turns, 209 s by Claude Code, 210.2 s wall). Claude Code 2.1.333 does not know this model (claude-code:unrecognized_model, costBasis unknown) and reported a placeholder total_cost_usd of 2.89, so cost_usd is Claude Code's token totals (76,717 uncached input, 1,827,840 cache-read, 63,683 output, of which 39,917 reasoning) at the listed Mistral rates ($0.0525 input, $0.00625 cache read, $0.15 output per 1M; openrouter.ai/api/v1/models/mistralai/mistral-5-nano/endpoints, read 2026-12-17). It matches the sum of OpenRouter's GET /api/v1/generation total_cost over the 37 generations ($0.024998); the key's usage delta is not separable because the Mistral 5 Flash cell ran on the same key at the same time. The model wrote pacman.html in one Write, then spent 38 more turns (31 Bash, 3 Read, 3 Edit in all) checking it with node scripts and local Chrome; it left only pacman.html in git status. No web tools; its Bash only listed its own cell and ran node.",
+    "released": "2026-12-17",
+    "display_model": "Mistral 5 Nano",
+    "phase": 2,
+    "score": 58,
+    "score_notes": {
+      "controls": {
+        "mark": "minor",
+        "note": "arrows, WASD, Enter/Space/arrow/click start, P/Esc, M, on-screen pause and sound buttons, a touch D-pad, preventDefault on game keys, instant reverse; keys reach it in the gallery (Chromium and WebKit); no turn buffer (a turn pressed before the junction is dropped), no swipe, no mid-game restart"
+      },
+      "ghosts": {
+        "mark": "major",
+        "note": "an eaten Blinky revives at its start tile below the ghost house, its exit step can only go up into the wall there, so it stays frozen in place (still deadly) until Pac-Man dies or the level ends. Otherwise four targeting rules (no up-quirks), scatter/chase with no reversal on a switch, random fright with a 200\u20131600 chain, no Elroy, eyes fly home through walls in 0.9 s"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; no stuck events with an open direction pressed in 90 s bot runs"
+      },
+      "maze": {
+        "mark": "major",
+        "note": "its own 28\u00d731 layout, not the arcade maze: 16 dead ends, asymmetric bottom rows, sealed black voids beside the tunnel; 0/261 unreachable; every death refills all the dots, so a level must be cleared in one life"
+      },
+      "sound": {
+        "mark": "minor",
+        "note": "short square-wave beeps for start, chomp, power, eat ghost, death and level clear, mute; no siren, no intro tune, no fright loop"
+      }
+    }
   }
 ]
