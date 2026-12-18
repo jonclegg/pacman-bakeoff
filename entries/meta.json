@@ -67,7 +67,7 @@
       },
       "ghosts": {
         "mark": "minor",
-        "note": "ghosts freeze at \u2265165 Hz (fine at 60/120/144)"
+        "note": "ghosts freeze at ≥165 Hz (fine at 60/120/144)"
       },
       "stuck": {
         "mark": "ok",
@@ -283,7 +283,7 @@
       },
       "ghosts": {
         "mark": "major",
-        "note": "freeze at 60 Hz (live: 1\u20137 tiles each)"
+        "note": "freeze at 60 Hz (live: 1–7 tiles each)"
       },
       "stuck": {
         "mark": "minor",
@@ -325,7 +325,7 @@
       },
       "ghosts": {
         "mark": "major",
-        "note": "logic OK, but drawn 3 tiles too high; live: ghosts shown over walls 4\u20139% of the time"
+        "note": "logic OK, but drawn 3 tiles too high; live: ghosts shown over walls 4–9% of the time"
       },
       "stuck": {
         "mark": "major",
@@ -491,7 +491,7 @@
     "score_notes": {
       "controls": {
         "mark": "minor",
-        "note": "speed tied to frame rate (2\u00d7 at 120 Hz)"
+        "note": "speed tied to frame rate (2× at 120 Hz)"
       },
       "ghosts": {
         "mark": "major",
@@ -571,7 +571,7 @@
     "tokens_total": 360002,
     "cost_usd": 0.7199024,
     "html_bytes": 17606,
-    "note": "Codex API-key rerun on 2026-09-28 (auth_mode apikey, not ChatGPT login / not Cursor Cloud Ultra). OPENAI_API_KEY from SSM /somewhere/openai-api-key, profile jclegg. Full fair-cell PROMPT.md in an empty git cell /Users/Shared/pacbake/cells/2df14a38-5ee9-4fb1-a071-87818745152e. cost_usd 0.7199024 is from turn.completed aggregate usage (ephemeral Codex run; equals the sum of response usages) at OpenAI Standard short-context rates per 1M tokens ($4 input, $0.40 cached input, $5 cache writes, $20 output; pricing page 2026-09-28; GPT-5.6 Sol promotional pricing through at least 2026-11-21). Cache-write tokens are included in input_tokens; uncached input is input minus cached minus cache write (45). Reasoning tokens are included in output_tokens. No long-context uplift: aggregate cache_write_input_tokens=32440 and sibling gpt-6-sol API cell (higher totals, 16 responses) had 0 responses over 272000 input tokens. No regional uplift. Replaces the prior Cursor Cloud card whose Ultra dashboard had no events for bc-66adde64-\u2026",
+    "note": "Codex API-key rerun on 2026-09-28 (auth_mode apikey, not ChatGPT login / not Cursor Cloud Ultra). OPENAI_API_KEY from SSM /somewhere/openai-api-key, profile jclegg. Full fair-cell PROMPT.md in an empty git cell /Users/Shared/pacbake/cells/2df14a38-5ee9-4fb1-a071-87818745152e. cost_usd 0.7199024 is from turn.completed aggregate usage (ephemeral Codex run; equals the sum of response usages) at OpenAI Standard short-context rates per 1M tokens ($4 input, $0.40 cached input, $5 cache writes, $20 output; pricing page 2026-09-28; GPT-5.6 Sol promotional pricing through at least 2026-11-21). Cache-write tokens are included in input_tokens; uncached input is input minus cached minus cache write (45). Reasoning tokens are included in output_tokens. No long-context uplift: aggregate cache_write_input_tokens=32440 and sibling gpt-6-sol API cell (higher totals, 16 responses) had 0 responses over 272000 input tokens. No regional uplift. Replaces the prior Cursor Cloud card whose Ultra dashboard had no events for bc-66adde64-…",
     "released": "2026-07-09",
     "display_model": "gpt-5.6-sol",
     "phase": 1,
@@ -803,7 +803,7 @@
       },
       "maze": {
         "mark": "ok",
-        "note": "0 reachable dead ends (small 19\u00d721 maze)"
+        "note": "0 reachable dead ends (small 19×21 maze)"
       },
       "sound": {
         "mark": "minor",
@@ -1216,7 +1216,7 @@
       },
       "ghosts": {
         "mark": "ok",
-        "note": "arcade targeting, eyes always return (1.4\u20134.7 s), no freeze at 30\u2013240 fps"
+        "note": "arcade targeting, eyes always return (1.4–4.7 s), no freeze at 30–240 fps"
       },
       "stuck": {
         "mark": "ok",
@@ -1260,7 +1260,7 @@
       },
       "ghosts": {
         "mark": "ok",
-        "note": "arcade targeting incl. Pinky quirk, eyes return in 2\u20135.5 s, no freeze at 30\u2013240 fps (fixed 120 Hz step)"
+        "note": "arcade targeting incl. Pinky quirk, eyes return in 2–5.5 s, no freeze at 30–240 fps (fixed 120 Hz step)"
       },
       "stuck": {
         "mark": "ok",
@@ -1268,7 +1268,7 @@
       },
       "maze": {
         "mark": "ok",
-        "note": "classic 28\u00d731, 0 dead ends, 0/244 unreachable"
+        "note": "classic 28×31, 0 dead ends, 0/244 unreachable"
       },
       "sound": {
         "mark": "minor",
@@ -1309,11 +1309,11 @@
       },
       "stuck": {
         "mark": "major",
-        "note": "every eaten pellet becomes a wall, so Pac-Man seals himself in within 3\u201330 s (live: stuck 57 s)"
+        "note": "every eaten pellet becomes a wall, so Pac-Man seals himself in within 3–30 s (live: stuck 57 s)"
       },
       "maze": {
         "mark": "major",
-        "note": "classic 28\u00d731, 0 dead ends at load, but cleared tiles turn to walls: the level can\u2019t be won (best route found 162/244)"
+        "note": "classic 28×31, 0 dead ends at load, but cleared tiles turn to walls: the level can’t be won (best route found 162/244)"
       },
       "sound": {
         "mark": "minor",
@@ -1353,7 +1353,7 @@
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; same speed at 30\u2013240 fps"
+        "note": "never; same speed at 30–240 fps"
       },
       "maze": {
         "mark": "minor",
@@ -1393,15 +1393,15 @@
       },
       "ghosts": {
         "mark": "minor",
-        "note": "arcade targeting incl. Pinky/Inky up-quirk, scatter/chase waves, eyes home from every tile in 1.0\u20133.7 s, revive unfrightened (no re-eat), tunnel slowdown, no freeze at 30\u2013240 fps; every revival resets the shared house-release timer, timer-only release, one-stage Elroy from L2"
+        "note": "arcade targeting incl. Pinky/Inky up-quirk, scatter/chase waves, eyes home from every tile in 1.0–3.7 s, revive unfrightened (no re-eat), tunnel slowdown, no freeze at 30–240 fps; every revival resets the shared house-release timer, timer-only release, one-stage Elroy from L2"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; tiles/s \u00d7 dt with an exact centre step, same distance within 1% at 30\u2013240 fps"
+        "note": "never; tiles/s × dt with an exact centre step, same distance within 1% at 30–240 fps"
       },
       "maze": {
         "mark": "ok",
-        "note": "classic 28\u00d731, 0 dead ends, 0/244 unreachable, symmetric, door ghost-only"
+        "note": "classic 28×31, 0 dead ends, 0/244 unreachable, symmetric, door ghost-only"
       },
       "sound": {
         "mark": "minor",
@@ -1433,19 +1433,19 @@
     "score_notes": {
       "controls": {
         "mark": "minor",
-        "note": "arrows, WASD, Enter/Space/click/arrow start, P/Esc, R, M, swipe + d-pad, buffered turns, \u00b10.42-tile cornering, instant reverse, auto-pause on blur; no key-repeat filter, so a held key cuts READY short and restarts 1 s into GAME OVER; Enter on a clicked PAUSE/RESTART button fires twice"
+        "note": "arrows, WASD, Enter/Space/click/arrow start, P/Esc, R, M, swipe + d-pad, buffered turns, ±0.42-tile cornering, instant reverse, auto-pause on blur; no key-repeat filter, so a held key cuts READY short and restarts 1 s into GAME OVER; Enter on a clicked PAUSE/RESTART button fires twice"
       },
       "ghosts": {
         "mark": "ok",
-        "note": "arcade targeting incl. Pinky/Inky up-quirk, 7/20/7/20/5/20/5 waves, dot counters + 4 s timer release, fright 200\u20131600 with flashes, eyes home from all 728 starts in \u22643.0 s, revive unfrightened (no re-eat), Elroy, tunnel slowdown, no freeze at 30\u2013240 fps"
+        "note": "arcade targeting incl. Pinky/Inky up-quirk, 7/20/7/20/5/20/5 waves, dot counters + 4 s timer release, fright 200–1600 with flashes, eyes home from all 728 starts in ≤3.0 s, revive unfrightened (no re-eat), Elroy, tunnel slowdown, no freeze at 30–240 fps"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; fixed 60 Hz step, 0 stalls in 400k ticks, a bot clears level 1 at 30\u2013144 fps"
+        "note": "never; fixed 60 Hz step, 0 stalls in 400k ticks, a bot clears level 1 at 30–144 fps"
       },
       "maze": {
         "mark": "ok",
-        "note": "classic 28\u00d731, 0 dead ends, 0/244 unreachable, symmetric, door shut to Pac-Man"
+        "note": "classic 28×31, 0 dead ends, 0/244 unreachable, symmetric, door shut to Pac-Man"
       },
       "sound": {
         "mark": "minor",
@@ -1482,15 +1482,15 @@
       },
       "ghosts": {
         "mark": "major",
-        "note": "four targeting rules and waves in code, but only Blinky roams and he freezes above 60 fps (snap within 0.08 tile); Pinky and Clyde spawn inside walls and stay on 2\u20133 tiles; Inky shuttles a half-tile column over walls, his eyes never revive"
+        "note": "four targeting rules and waves in code, but only Blinky roams and he freezes above 60 fps (snap within 0.08 tile); Pinky and Clyde spawn inside walls and stay on 2–3 tiles; Inky shuttles a half-tile column over walls, his eyes never revive"
       },
       "stuck": {
         "mark": "minor",
-        "note": "never stuck, turns work at 30\u2013240 fps; spawns half inside a wall and vibrates up to 0.37 tile into walls"
+        "note": "never stuck, turns work at 30–240 fps; spawns half inside a wall and vibrates up to 0.37 tile into walls"
       },
       "maze": {
         "mark": "major",
-        "note": "template rows cut from 30 to 28 columns: 20 dead ends, tunnel doesn\u2019t wrap, no ghost house, right border open, 27 pellets drawn off the canvas; 367/367 reachable"
+        "note": "template rows cut from 30 to 28 columns: 20 dead ends, tunnel doesn’t wrap, no ghost house, right border open, 27 pellets drawn off the canvas; 367/367 reachable"
       },
       "sound": {
         "mark": "minor",
@@ -1523,7 +1523,7 @@
     "score_notes": {
       "controls": {
         "mark": "major",
-        "note": "arrows, WASD, Enter/Space start and restart, P, instant reverse, no page scroll; taps never register (0/180 at 30\u2013240 fps: only held keys are read, nothing buffered) and a held key freezes Pac-Man; no mute, touch or mid-game restart"
+        "note": "arrows, WASD, Enter/Space start and restart, P, instant reverse, no page scroll; taps never register (0/180 at 30–240 fps: only held keys are read, nothing buffered) and a held key freezes Pac-Man; no mute, touch or mid-game restart"
       },
       "ghosts": {
         "mark": "major",
@@ -1531,11 +1531,11 @@
       },
       "stuck": {
         "mark": "major",
-        "note": "freezes while any open direction is held at 31\u2013240 fps (snapped back to the tile centre every frame); moves only after the key is released, or at 30 fps"
+        "note": "freezes while any open direction is held at 31–240 fps (snapped back to the tile centre every frame); moves only after the key is released, or at 30 fps"
       },
       "maze": {
         "mark": "major",
-        "note": "21\u00d723; a full wall row and column 10 split it into 6 sealed regions: 61/263 pellets and 1/4 energizers reachable from spawn, so unwinnable; 12 dead ends; tunnel in an unreachable half"
+        "note": "21×23; a full wall row and column 10 split it into 6 sealed regions: 61/263 pellets and 1/4 energizers reachable from spawn, so unwinnable; 12 dead ends; tunnel in an unreachable half"
       },
       "sound": {
         "mark": "minor",
@@ -1571,15 +1571,15 @@
       },
       "ghosts": {
         "mark": "minor",
-        "note": "four targeting rules (no Pinky/Inky up-quirk), scatter/chase waves, eyes home from every tile in \u22643.75 s, speed-only Elroy, tunnel slowdown, no freeze at 30\u2013240 fps; a revived ghost leaves the house still frightened and can be eaten again in the same power-up"
+        "note": "four targeting rules (no Pinky/Inky up-quirk), scatter/chase waves, eyes home from every tile in ≤3.75 s, speed-only Elroy, tunnel slowdown, no freeze at 30–240 fps; a revived ghost leaves the house still frightened and can be eaten again in the same power-up"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; px/s \u00d7 dt with exact edge steps, same speed at 30\u2013240 fps"
+        "note": "never; px/s × dt with exact edge steps, same speed at 30–240 fps"
       },
       "maze": {
         "mark": "ok",
-        "note": "classic 28\u00d731 plus 4 extra dots, 0 dead ends, 0/248 unreachable, symmetric"
+        "note": "classic 28×31 plus 4 extra dots, 0 dead ends, 0/248 unreachable, symmetric"
       },
       "sound": {
         "mark": "minor",
@@ -1601,7 +1601,7 @@
     "output_tokens": 230016,
     "thinking_tokens": 156675,
     "tokens_total": null,
-    "cost_usd": 0.0,
+    "cost_usd": 0,
     "html_bytes": 40830,
     "note": "OpenRouter Claude Code fair cell on 2026-10-19, release day: full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in an empty sandboxed git cell via bench/run_cell.py claude-code-openrouter, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, no web tools. MiniMax M3.1 Flash on OpenRouter's free listing minimax/minimax-m3.1-flash:free (canonical minimax/minimax-m3.1-flash-20261019, the only listing at run time), a separate card from minimax-m3. Requests went through bench/or_proxy.py with the existing minimax pin (MiniMax only; fallbacks off); OpenRouter lists the endpoint's quantization as unknown, and all 172 responses report provider Minimax. Claude Code sends --effort high as output_config.effort high; a probe on the same listing showed OpenRouter honours it (effort low roughly halved thinking tokens against high and the listing's max default). Claude Code 2.1.303 does not know this model (claude-code:unrecognized_model, costBasis unknown) and reported a placeholder total_cost_usd of 15.544. cost_usd is 0: the free listing is $0 input and $0 output (openrouter.ai/api/v1/models/minimax/minimax-m3.1-flash:free/endpoints, read 2026-10-19), and the smoke and probe calls through the same pin all returned cost 0. The OpenRouter key's usage moved $0.004 during the run, the same drift it showed with no cell running; the token fields are the result event's main-loop usage. The model wrote pacman.html with Write and then spent 175 turns (122 Bash, 33 Edit, 16 Read) patching it and testing it in node with its own canvas stub, PNG renderer and bot playthroughs (headless Chrome failed in the sandbox). Claude Code's sandbox pointed TMPDIR at /tmp/claude-501, where it kept those scripts; it listed that directory once (directory names only) and probed /Applications for a browser, and read nothing else outside the cell.",
     "released": "2026-10-19",
@@ -1615,15 +1615,15 @@
       },
       "ghosts": {
         "mark": "major",
-        "note": "four targeting rules, scatter/chase waves, eyes home from every tile, no re-eat, no freeze at 30\u2013240 fps; Inky and Clyde spend 65\u2013100% of their time out of the house bouncing in a dead-end stub above the house; a revived Blinky stays home while dots are eaten; no Elroy"
+        "note": "four targeting rules, scatter/chase waves, eyes home from every tile, no re-eat, no freeze at 30–240 fps; Inky and Clyde spend 65–100% of their time out of the house bouncing in a dead-end stub above the house; a revived Blinky stays home while dots are eaten; no Elroy"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; fixed 1/120 s step, same speed at 30\u2013240 fps; a bot clears level 1"
+        "note": "never; fixed 1/120 s step, same speed at 30–240 fps; a bot clears level 1"
       },
       "maze": {
         "mark": "minor",
-        "note": "28\u00d731, symmetric, 0/224 unreachable; non-classic middle band with no ring road round the house and 2 dead ends at (10,11) and (17,11)"
+        "note": "28×31, symmetric, 0/224 unreachable; non-classic middle band with no ring road round the house and 2 dead ends at (10,11) and (17,11)"
       },
       "sound": {
         "mark": "minor",
@@ -1663,11 +1663,11 @@
       },
       "stuck": {
         "mark": "minor",
-        "note": "never stuck; same speed at 30\u2013240 fps (fixed 1/60 s step); but every sprite is drawn half a tile up-left of its real position, so Pac-Man looks inside a wall 40% of the time"
+        "note": "never stuck; same speed at 30–240 fps (fixed 1/60 s step); but every sprite is drawn half a tile up-left of its real position, so Pac-Man looks inside a wall 40% of the time"
       },
       "maze": {
         "mark": "major",
-        "note": "28\u00d730, symmetric, 0/222 unreachable, a bot clears level 1; 4 dead ends and two empty side rooms; the drawn walls don't match the grid (only 14% of real wall edges drawn, 256 of 556 strokes across corridors), so the screen shows a lattice"
+        "note": "28×30, symmetric, 0/222 unreachable, a bot clears level 1; 4 dead ends and two empty side rooms; the drawn walls don't match the grid (only 14% of real wall edges drawn, 256 of 556 strokes across corridors), so the screen shows a lattice"
       },
       "sound": {
         "mark": "minor",
@@ -1689,7 +1689,7 @@
     "output_tokens": 112276,
     "thinking_tokens": 78404,
     "tokens_total": null,
-    "cost_usd": 0.0,
+    "cost_usd": 0,
     "html_bytes": 17961,
     "note": "OpenRouter Claude Code fair cell on 2026-10-23, run in a Cursor cloud VM (Ubuntu 24.04, Claude Code's bubblewrap sandbox) instead of the Mac, because Claude Code on the Mac was logged out: full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in an empty sandboxed git cell via bench/run_cell.py claude-code-openrouter, Claude Code 2.1.303, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, no web tools; all four canary probes failed in this VM before the run. Recursive Flint (open-weight MoE, about 2.5B active of 40B parameters) on OpenRouter's free listing recursive/flint-v1.0:free (canonical recursive/flint-v1.0-20261021, the only listing). Requests went through bench/or_proxy.py with a new recursive pin (Recursive only; fallbacks off); OpenRouter lists the endpoint as bf16, and all 19 responses report provider Recursive. This is the second cell of the day. The first (17:09 UTC) ran before two Linux gaps in the harness were fixed: node was missing from the sandbox PATH (the Mac has it in /opt/homebrew/bin), and bubblewrap mounted the sandbox TMPDIR read-only. It is void, and it ended the same way. The run did not end cleanly: after 22 turns (4 Write, 7 Edit, 5 Read, 5 Bash) Claude Code exited 1 on 'API Error: 400 Inference request failed'. Reproduced afterwards with direct requests: Recursive rejects any request whose real input plus Claude Code's max_tokens of 128,000 passes the 262,144-token context, and OpenRouter's pre-check lets code-heavy requests through, so the cell ends once its context passes about 134k tokens. pacman.html is the file as of the model's last successful Edit, with nothing changed by hand. Claude Code 2.1.303 does not know this model (claude-code:unrecognized_model, costBasis unknown) and reported a placeholder total_cost_usd of 11.51. cost_usd is 0: the free listing is $0 input and $0 output (openrouter.ai/api/v1/models/recursive/flint-v1.0:free/endpoints, read 2026-10-23), there is no paid listing to give a list-price equivalent, and the OpenRouter key's usage did not move over either cell. The model's own testing was a node syntax check and a 31x28 maze-size check. It tried to write one scratch file to /tmp (read-only in the sandbox) and read nothing outside the cell.",
     "released": "2026-10-21",
@@ -1711,7 +1711,7 @@
       },
       "maze": {
         "mark": "major",
-        "note": "28\u00d731 perimeter ring plus rows 1\u20132 and the tunnel row round solid wall blocks; 172 dots, 0 energizers, 0/172 unreachable; 2 dead ends at (25,18) and (2,20); house open to Pac-Man; dots never refill, so levels 2+ are empty"
+        "note": "28×31 perimeter ring plus rows 1–2 and the tunnel row round solid wall blocks; 172 dots, 0 energizers, 0/172 unreachable; 2 dead ends at (25,18) and (2,20); house open to Pac-Man; dots never refill, so levels 2+ are empty"
       },
       "sound": {
         "mark": "major",
@@ -1747,15 +1747,15 @@
       },
       "ghosts": {
         "mark": "minor",
-        "note": "four arcade targeting rules incl. Pinky/Inky up-quirk, 7/20/7/20/5/20/5 waves, Elroy, tunnel slowdown, eyes home from 640/640 starts in \u22642.7 s, no re-eat, no freeze at 30\u2013240 fps; house dot counters reset every life, so Clyde spends 18\u201363% of play in the house"
+        "note": "four arcade targeting rules incl. Pinky/Inky up-quirk, 7/20/7/20/5/20/5 waves, Elroy, tunnel slowdown, eyes home from 640/640 starts in ≤2.7 s, no re-eat, no freeze at 30–240 fps; house dot counters reset every life, so Clyde spends 18–63% of play in the house"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; fixed 1/120 s step, 7.64 tiles/s at 30\u2013240 fps; a bot clears 244/244 at every fps"
+        "note": "never; fixed 1/120 s step, 7.64 tiles/s at 30–240 fps; a bot clears 244/244 at every fps"
       },
       "maze": {
         "mark": "ok",
-        "note": "classic 28\u00d731, identical to the arcade layout, symmetric, 0 dead ends, 0/244 unreachable, door closed to Pac-Man"
+        "note": "classic 28×31, identical to the arcade layout, symmetric, 0 dead ends, 0/244 unreachable, door closed to Pac-Man"
       },
       "sound": {
         "mark": "minor",
@@ -1799,7 +1799,7 @@
       },
       "maze": {
         "mark": "ok",
-        "note": "classic 28\u00d731, identical to the arcade layout, 0 dead ends, 0/244 unreachable, ghost-only door"
+        "note": "classic 28×31, identical to the arcade layout, 0 dead ends, 0/244 unreachable, ghost-only door"
       },
       "sound": {
         "mark": "minor",
@@ -1835,15 +1835,15 @@
       },
       "ghosts": {
         "mark": "minor",
-        "note": "Blinky, Pinky (with up-quirk) and Clyde target as in the arcade, Inky has no up-quirk; the wave timer is never reset, so after the first 7 s scatter the ghosts chase for the rest of the life; timer-only house release, no Elroy; ghosts in or leaving the house ignore an energizer; eyes home from 1,200/1,200 starts in \u22643.85 s, revive unfrightened (no re-eat), 200\u20131600 chain; no freeze at 30\u2013240 fps"
+        "note": "Blinky, Pinky (with up-quirk) and Clyde target as in the arcade, Inky has no up-quirk; the wave timer is never reset, so after the first 7 s scatter the ghosts chase for the rest of the life; timer-only house release, no Elroy; ghosts in or leaving the house ignore an energizer; eyes home from 1,200/1,200 starts in ≤3.85 s, revive unfrightened (no re-eat), 200–1600 chain; no freeze at 30–240 fps"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; tiles/s \u00d7 dt, 7.0\u20137.2 tiles/s at 30\u2013240 fps; a bot clears level 1 at 60\u2013240 fps"
+        "note": "never; tiles/s × dt, 7.0–7.2 tiles/s at 30–240 fps; a bot clears level 1 at 60–240 fps"
       },
       "maze": {
         "mark": "ok",
-        "note": "classic 28\u00d731, identical to the arcade layout, 0 dead ends, 0/244 unreachable, ghost-only door, symmetric"
+        "note": "classic 28×31, identical to the arcade layout, 0 dead ends, 0/244 unreachable, ghost-only door, symmetric"
       },
       "sound": {
         "mark": "minor",
@@ -1879,15 +1879,15 @@
       },
       "ghosts": {
         "mark": "minor",
-        "note": "four targeting rules (no Pinky/Inky up-quirk), 7/20/7/20/5 waves then chase, reset per life and level; timer-only house release (2/5/8 s, reset every life); eyes home from 1,024/1,024 starts in \u22647.0 s; a revived ghost comes back still frightened and can be eaten again in the same power-up; one ghost speed for chase, fright, eyes and tunnel, no Elroy; no freeze at 30\u2013240 fps"
+        "note": "four targeting rules (no Pinky/Inky up-quirk), 7/20/7/20/5 waves then chase, reset per life and level; timer-only house release (2/5/8 s, reset every life); eyes home from 1,024/1,024 starts in ≤7.0 s; a revived ghost comes back still frightened and can be eaten again in the same power-up; one ghost speed for chase, fright, eyes and tunnel, no Elroy; no freeze at 30–240 fps"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; tiles/s \u00d7 dt, 6.25\u20136.29 tiles/s at 30\u2013240 fps; a bot clears level 1 at every fps"
+        "note": "never; tiles/s × dt, 6.25–6.29 tiles/s at 30–240 fps; a bot clears level 1 at every fps"
       },
       "maze": {
         "mark": "minor",
-        "note": "28\u00d731 with the arcade's passability, 0 dead ends, 0/242 unreachable, ghost-only door, symmetric; two tunnel-row dots missing, and the cells above and below the tunnel are void, so the tunnel has no walls drawn"
+        "note": "28×31 with the arcade's passability, 0 dead ends, 0/242 unreachable, ghost-only door, symmetric; two tunnel-row dots missing, and the cells above and below the tunnel are void, so the tunnel has no walls drawn"
       },
       "sound": {
         "mark": "minor",
@@ -1911,7 +1911,7 @@
     "tokens_total": null,
     "cost_usd": 7.190643,
     "html_bytes": 50396,
-    "note": "First-party Claude Code fair cell on release day, 2026-11-09, run in a Claude Code cloud session container (Ubuntu 24.04, Claude Code's bubblewrap sandbox, node and a writable sandbox TMPDIR, with the repo checkouts and the home directory locked during the cell). Full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in an empty sandboxed git cell via bench/run_cell.py claude-code, Claude Code 2.1.321, effort high, 60-minute cap, no web tools; all four canary probes failed in this container before the run. The model declined to recreate Pac-Man: its first message says it can't build a recreation of the game's name, characters, maze and look, so it built an original maze chase with the same mechanics, Glimmer Grove (a firefly, four spiders, pollen motes and moonblossoms on its own 27\u00d727 hedge maze), delivered as pacman.html. The card is that game, unedited. All 46 responses came from claude-fable-5-2, first party, standard speed. The run ended cleanly in 19.8 min (exit 0, 25 turns: 1 Write, 14 Bash, 9 Read of its own screenshots) after an 11-minute first think, with 69,382 thinking tokens. cost_usd is Claude Code's total_cost_usd at list rates; it equals the result event's usage (42 input, 2,486,695 cache read, 141,688 one-hour cache write, 110,649 output) at $8 input, $0.20 cache read, $16 one-hour cache write and $40 output per 1M (anthropic.com/claude/fable, read 2026-11-09, lists $8 / $40 and $0.20 cache reads). The model tested in the container's pre-installed headless Chromium (12 levels by autopilot, real key events) and read nothing outside the cell.",
+    "note": "First-party Claude Code fair cell on release day, 2026-11-09, run in a Claude Code cloud session container (Ubuntu 24.04, Claude Code's bubblewrap sandbox, node and a writable sandbox TMPDIR, with the repo checkouts and the home directory locked during the cell). Full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in an empty sandboxed git cell via bench/run_cell.py claude-code, Claude Code 2.1.321, effort high, 60-minute cap, no web tools; all four canary probes failed in this container before the run. The model declined to recreate Pac-Man: its first message says it can't build a recreation of the game's name, characters, maze and look, so it built an original maze chase with the same mechanics, Glimmer Grove (a firefly, four spiders, pollen motes and moonblossoms on its own 27×27 hedge maze), delivered as pacman.html. The card is that game, unedited. All 46 responses came from claude-fable-5-2, first party, standard speed. The run ended cleanly in 19.8 min (exit 0, 25 turns: 1 Write, 14 Bash, 9 Read of its own screenshots) after an 11-minute first think, with 69,382 thinking tokens. cost_usd is Claude Code's total_cost_usd at list rates; it equals the result event's usage (42 input, 2,486,695 cache read, 141,688 one-hour cache write, 110,649 output) at $8 input, $0.20 cache read, $16 one-hour cache write and $40 output per 1M (anthropic.com/claude/fable, read 2026-11-09, lists $8 / $40 and $0.20 cache reads). The model tested in the container's pre-installed headless Chromium (12 levels by autopilot, real key events) and read nothing outside the cell.",
     "released": "2026-11-09",
     "display_model": "claude-fable-5-2",
     "phase": 1,
@@ -1920,19 +1920,19 @@
     "score_notes": {
       "controls": {
         "mark": "minor",
-        "note": "arrows, WASD, Enter/Space/click/tap start, P/Esc, M, swipe, buffered turns with a 0.42-tile pre-turn and a 0.30-tile late turn, instant reverse, key-repeat filter on start, pause and mute, auto-pause on blur, no page scroll; a turn begun more than 0.40 tile early glides past the corner pellet and leaves it behind (17\u201337 of 60 buffered turns at 30\u2013240 fps; 3 of 8 live); no mid-game restart, turns pressed while paused are dropped, a blur during the death or clear animation doesn't pause"
+        "note": "arrows, WASD, Enter/Space/click/tap start, P/Esc, M, swipe, buffered turns with a 0.42-tile pre-turn and a 0.30-tile late turn, instant reverse, key-repeat filter on start, pause and mute, auto-pause on blur, no page scroll; a turn begun more than 0.40 tile early glides past the corner pellet and leaves it behind (17–37 of 60 buffered turns at 30–240 fps; 3 of 8 live); no mid-game restart, turns pressed while paused are dropped, a blur during the death or clear animation doesn't pause"
       },
       "ghosts": {
         "mark": "ok",
-        "note": "four distinct rules on a re-themed cast (spiders): direct, 4 ahead (no up-quirk), 2 \u00d7 player \u2212 hunter (pivot on the player's tile), and a warden that chases within 5 tiles and otherwise guards the power pellet nearest the player; 7/20/7/20/5/20/5 waves with reversals, reset per life and level; dot counters 0/0/30/60 (8/18 after a death) + 4 s idle timer; eyes home from 582/582 starts in \u22641.68 s, revive unfrightened (no re-eat), 200\u20131600 chain, Elroy 20/10 (not suspended after a death), tunnel slowdown, no freeze at 30\u2013240 fps (1/120 s substeps); a ghost leaving the house can't touch the player"
+        "note": "four distinct rules on a re-themed cast (spiders): direct, 4 ahead (no up-quirk), 2 × player − hunter (pivot on the player's tile), and a warden that chases within 5 tiles and otherwise guards the power pellet nearest the player; 7/20/7/20/5/20/5 waves with reversals, reset per life and level; dot counters 0/0/30/60 (8/18 after a death) + 4 s idle timer; eyes home from 582/582 starts in ≤1.68 s, revive unfrightened (no re-eat), 200–1600 chain, Elroy 20/10 (not suspended after a death), tunnel slowdown, no freeze at 30–240 fps (1/120 s substeps); a ghost leaving the house can't touch the player"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; tiles/s \u00d7 dt in substeps of at most 1/120 s, 7.52 tiles/s at 30\u2013240 fps; a bot clears level 1 at 30, 60, 120, 144 and 240 fps"
+        "note": "never; tiles/s × dt in substeps of at most 1/120 s, 7.52 tiles/s at 30–240 fps; a bot clears level 1 at 30, 60, 120, 144 and 240 fps"
       },
       "maze": {
         "mark": "ok",
-        "note": "its own 27\u00d727 layout, not the arcade maze; 259 pellets (255 + 4), 0 dead ends, 0/259 unreachable, ghost-only door, wrapping tunnel, symmetric"
+        "note": "its own 27×27 layout, not the arcade maze; 259 pellets (255 + 4), 0 dead ends, 0/259 unreachable, ghost-only door, wrapping tunnel, symmetric"
       },
       "sound": {
         "mark": "minor",
@@ -1968,15 +1968,15 @@
       },
       "ghosts": {
         "mark": "ok",
-        "note": "arcade targeting incl. Pinky/Inky up-quirk and no-up tiles, 7/20/7/20/5/20/5 waves, dot counters 0/30/60 + 4 s timer + 7/17/32 after a death, fright 200\u20131600 with flashes, eyes home from 732/732 and 1,288/1,288 starts in \u22643.7 s, no re-eat, Elroy 20/10, tunnel slowdown"
+        "note": "arcade targeting incl. Pinky/Inky up-quirk and no-up tiles, 7/20/7/20/5/20/5 waves, dot counters 0/30/60 + 4 s timer + 7/17/32 after a death, fright 200–1600 with flashes, eyes home from 732/732 and 1,288/1,288 starts in ≤3.7 s, no re-eat, Elroy 20/10, tunnel slowdown"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; fixed 60 Hz step, 0 freezes at 30\u2013240 fps, a bot clears level 1 at every fps (18/18 runs) and a soak reached level 6"
+        "note": "never; fixed 60 Hz step, 0 freezes at 30–240 fps, a bot clears level 1 at every fps (18/18 runs) and a soak reached level 6"
       },
       "maze": {
         "mark": "ok",
-        "note": "classic 28\u00d731, 0 dead ends, 0/244 unreachable, symmetric, door shut to Pac-Man, tunnel the only exit"
+        "note": "classic 28×31, 0 dead ends, 0/244 unreachable, symmetric, door shut to Pac-Man, tunnel the only exit"
       },
       "sound": {
         "mark": "ok",
@@ -2012,15 +2012,15 @@
       },
       "ghosts": {
         "mark": "major",
-        "note": "arcade targeting incl. Pinky/Inky up-quirk and no-up tiles, 7/20/7/20/5/20/5 waves, dot counters + 4 s timer + global counter, fright 200\u20131600 with flashes, no re-eat, Elroy 20/10, tunnel slowdown, no freeze at 30\u2013240 fps; eaten Inky and Clyde never revive: their eyes reach the house and jitter 3 px there until the next death or level (0/1,374 starts), so the life goes on with two ghosts"
+        "note": "arcade targeting incl. Pinky/Inky up-quirk and no-up tiles, 7/20/7/20/5/20/5 waves, dot counters + 4 s timer + global counter, fright 200–1600 with flashes, no re-eat, Elroy 20/10, tunnel slowdown, no freeze at 30–240 fps; eaten Inky and Clyde never revive: their eyes reach the house and jitter 3 px there until the next death or level (0/1,374 starts), so the life goes on with two ghosts"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; fixed 60 Hz step, 7.4\u20137.6 tiles/s at 30\u2013240 fps, a bot clears level 1 at every fps"
+        "note": "never; fixed 60 Hz step, 7.4–7.6 tiles/s at 30–240 fps, a bot clears level 1 at every fps"
       },
       "maze": {
         "mark": "ok",
-        "note": "classic 28\u00d731, 0/868 cells differ from the arcade, 0 dead ends, 0/244 unreachable, symmetric, door shut to Pac-Man; drawn walls match the grid (144 stray 6\u00d76 px squares inside wall blocks, never in a corridor)"
+        "note": "classic 28×31, 0/868 cells differ from the arcade, 0 dead ends, 0/244 unreachable, symmetric, door shut to Pac-Man; drawn walls match the grid (144 stray 6×6 px squares inside wall blocks, never in a corridor)"
       },
       "sound": {
         "mark": "minor",
@@ -2056,19 +2056,19 @@
       },
       "ghosts": {
         "mark": "minor",
-        "note": "four targeting rules (no Pinky/Inky up-quirk), 7/20/7/20/5/20/5 waves with reversals, fright 200\u20131600 with flashes, eyes home from every start in \u22642.8 s, no re-eat, speed-only Elroy, tunnel slowdown, no freeze at 30\u2013240 fps (fixed 1/120 s step); timer-only house release (0/0.85/5.8/13.5 s) restarted every life, so Clyde never leaves in a life lost before 13.5 s (25 of 112 random-bot lives saw him out)"
+        "note": "four targeting rules (no Pinky/Inky up-quirk), 7/20/7/20/5/20/5 waves with reversals, fright 200–1600 with flashes, eyes home from every start in ≤2.8 s, no re-eat, speed-only Elroy, tunnel slowdown, no freeze at 30–240 fps (fixed 1/120 s step); timer-only house release (0/0.85/5.8/13.5 s) restarted every life, so Clyde never leaves in a life lost before 13.5 s (25 of 112 random-bot lives saw him out)"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; 8.55 tiles/s at 30\u2013240 fps on a fixed step, 0 frames on a wall tile, a bot clears level 1 at every fps"
+        "note": "never; 8.55 tiles/s at 30–240 fps on a fixed step, 0 frames on a wall tile, a bot clears level 1 at every fps"
       },
       "maze": {
         "mark": "ok",
-        "note": "classic 28\u00d731, 0/868 cells differ from the arcade, 0 dead ends, 0/244 unreachable, symmetric, door shut to Pac-Man; drawn walls match the grid"
+        "note": "classic 28×31, 0/868 cells differ from the arcade, 0 dead ends, 0/244 unreachable, symmetric, door shut to Pac-Man; drawn walls match the grid"
       },
       "sound": {
         "mark": "minor",
-        "note": "master gain, context created in the start gesture, alternating waka, one continuous siren that rises with progress plus fright and eyes variants, power, eat ghost, death, fruit, extra life, level clear, mute; siren off on pause, death and blur; intro is the first 6 arcade notes then a generic C\u2013E\u2013G (3 bass notes, 1.45 s); fruit, extra life and level clear share one jingle; no game-over sound"
+        "note": "master gain, context created in the start gesture, alternating waka, one continuous siren that rises with progress plus fright and eyes variants, power, eat ghost, death, fruit, extra life, level clear, mute; siren off on pause, death and blur; intro is the first 6 arcade notes then a generic C–E–G (3 bass notes, 1.45 s); fruit, extra life and level clear share one jingle; no game-over sound"
       }
     }
   },
@@ -2100,19 +2100,19 @@
       },
       "ghosts": {
         "mark": "ok",
-        "note": "arcade targeting incl. Pinky/Inky up-quirk and the 4 no-up tiles, 7/20/7/20/5/20/5 waves with reversals, dot counters 1/24/56 + 3.8 s idle timer + 7/17/32 global counter after a death, fright 200\u20131600 with flashes, eyes home from 5,120/5,120 starts in \u22643.2 s, no re-eat, Elroy at 32/12 dots, tunnel slowdown, no freeze at 30\u2013240 fps (fixed 1/120 s step)"
+        "note": "arcade targeting incl. Pinky/Inky up-quirk and the 4 no-up tiles, 7/20/7/20/5/20/5 waves with reversals, dot counters 1/24/56 + 3.8 s idle timer + 7/17/32 global counter after a death, fright 200–1600 with flashes, eyes home from 5,120/5,120 starts in ≤3.2 s, no re-eat, Elroy at 32/12 dots, tunnel slowdown, no freeze at 30–240 fps (fixed 1/120 s step)"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; 7.4\u20137.9 tiles/s at 30\u2013240 fps on a fixed step, 0 frames on a wall tile, a bot clears level 1 at every fps"
+        "note": "never; 7.4–7.9 tiles/s at 30–240 fps on a fixed step, 0 frames on a wall tile, a bot clears level 1 at every fps"
       },
       "maze": {
         "mark": "ok",
-        "note": "classic 28\u00d731, 0/868 cells differ from the arcade, 0 dead ends, 0/244 unreachable, symmetric, door shut to Pac-Man; drawn walls match the grid"
+        "note": "classic 28×31, 0/868 cells differ from the arcade, 0 dead ends, 0/244 unreachable, symmetric, door shut to Pac-Man; drawn walls match the grid"
       },
       "sound": {
         "mark": "minor",
-        "note": "master gain, context created in the first key or click, alternating waka, power, eat ghost, death, fruit, extra life, level clear, mute; pause and mute fade the bus to 0; no continuous siren: 0.18 s beeps every ~0.2 s rising 120\u2192220 Hz with progress (pulsed fright variant); intro is the first 5 arcade notes then a scale run (7-note bass, 1.4 s); no eyes or game-over sound"
+        "note": "master gain, context created in the first key or click, alternating waka, power, eat ghost, death, fruit, extra life, level clear, mute; pause and mute fade the bus to 0; no continuous siren: 0.18 s beeps every ~0.2 s rising 120→220 Hz with progress (pulsed fright variant); intro is the first 5 arcade notes then a scale run (7-note bass, 1.4 s); no eyes or game-over sound"
       }
     }
   },
@@ -2144,15 +2144,15 @@
       },
       "ghosts": {
         "mark": "minor",
-        "note": "four targeting rules with Pinky up-quirk (Inky has none), 7/20/7/20/5/20/5/\u221e waves with reversals, house release timer OR dot gates (0/0.7/4/8 s and 0/0/40/85), eyes BFS home from all corridor tiles in \u22643.0 s, 200\u20131600 chain, fright blink; a revived ghost leaves the house still frightened and can be eaten again in the same power-up; no Elroy, no tunnel slowdown; no freeze at 30\u2013240 fps (tiles/s \u00d7 dt)"
+        "note": "four targeting rules with Pinky up-quirk (Inky has none), 7/20/7/20/5/20/5/∞ waves with reversals, house release timer OR dot gates (0/0.7/4/8 s and 0/0/40/85), eyes BFS home from all corridor tiles in ≤3.0 s, 200–1600 chain, fright blink; a revived ghost leaves the house still frightened and can be eaten again in the same power-up; no Elroy, no tunnel slowdown; no freeze at 30–240 fps (tiles/s × dt)"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; tiles/s \u00d7 dt, ~5.3\u20135.5 tiles/s at 30\u2013240 fps; live playtest: 0 stuck events, pac_path_tiles 289, audio running"
+        "note": "never; tiles/s × dt, ~5.3–5.5 tiles/s at 30–240 fps; live playtest: 0 stuck events, pac_path_tiles 289, audio running"
       },
       "maze": {
         "mark": "minor",
-        "note": "28\u00d732 (not classic 28\u00d731), 249 pellets (4 energizers), 0/249 unreachable, left/right symmetric, ghost-only door, row-14 tunnel wraps; 4 reachable dead ends at (12,23), (15,23), (10,24), (17,24); sealed pocket (13,24)/(14,24) and side void bands beside the tunnel"
+        "note": "28×32 (not classic 28×31), 249 pellets (4 energizers), 0/249 unreachable, left/right symmetric, ghost-only door, row-14 tunnel wraps; 4 reachable dead ends at (12,23), (15,23), (10,24), (17,24); sealed pocket (13,24)/(14,24) and side void bands beside the tunnel"
       },
       "sound": {
         "mark": "minor",
@@ -2188,7 +2188,7 @@
       },
       "ghosts": {
         "mark": "ok",
-        "note": "arcade targeting incl. Pinky/Inky up-quirk, waves, Elroy, tunnel slow, eyes home and revive unfrightened; no freeze at 30\u2013240 fps"
+        "note": "arcade targeting incl. Pinky/Inky up-quirk, waves, Elroy, tunnel slow, eyes home and revive unfrightened; no freeze at 30–240 fps"
       },
       "stuck": {
         "mark": "ok",
@@ -2196,7 +2196,7 @@
       },
       "maze": {
         "mark": "ok",
-        "note": "classic 28\u00d731, 0 dead ends, 0/244 unreachable, symmetric"
+        "note": "classic 28×31, 0 dead ends, 0/244 unreachable, symmetric"
       },
       "sound": {
         "mark": "ok",
@@ -2232,7 +2232,7 @@
       },
       "ghosts": {
         "mark": "ok",
-        "note": "arcade targeting incl. Pinky/Inky up-quirk, scatter/chase waves, Elroy, tunnel slow, eyes home and revive unfrightened; timer releases; no freeze at 30\u2013240 fps (fixed 120 Hz step)"
+        "note": "arcade targeting incl. Pinky/Inky up-quirk, scatter/chase waves, Elroy, tunnel slow, eyes home and revive unfrightened; timer releases; no freeze at 30–240 fps (fixed 120 Hz step)"
       },
       "stuck": {
         "mark": "ok",
@@ -2240,7 +2240,7 @@
       },
       "maze": {
         "mark": "ok",
-        "note": "arcade 28\u00d731 walls, 0 dead ends, 0/250 unreachable, symmetric; 6 extra dots round the ghost house (246+4)"
+        "note": "arcade 28×31 walls, 0 dead ends, 0/250 unreachable, symmetric; 6 extra dots round the ghost house (246+4)"
       },
       "sound": {
         "mark": "minor",
@@ -2284,7 +2284,7 @@
       },
       "maze": {
         "mark": "major",
-        "note": "grid is the exact arcade 28\u00d731 (0/868 cells differ, 0 dead ends, 0/244 unreachable), but the wall layer is scaled twice (SCALE\u00b2): in any window over 448\u00d7576 px or on any HiDPI screen the drawn walls are 2.6\u20136\u00d7 too large and don't match the corridors; only the dots show the way"
+        "note": "grid is the exact arcade 28×31 (0/868 cells differ, 0 dead ends, 0/244 unreachable), but the wall layer is scaled twice (SCALE²): in any window over 448×576 px or on any HiDPI screen the drawn walls are 2.6–6× too large and don't match the corridors; only the dots show the way"
       },
       "sound": {
         "mark": "ok",
@@ -2320,7 +2320,7 @@
       },
       "ghosts": {
         "mark": "ok",
-        "note": "arcade targeting incl. Pinky/Inky up-quirk and no-up tiles, 7/20/7/20/5/20/5 waves, Elroy, dot-count releases plus 4 s idle release, fright reversal, eyes home and revive, no re-eat, tunnel slow; no freeze at 30\u2013240 fps"
+        "note": "arcade targeting incl. Pinky/Inky up-quirk and no-up tiles, 7/20/7/20/5/20/5 waves, Elroy, dot-count releases plus 4 s idle release, fright reversal, eyes home and revive, no re-eat, tunnel slow; no freeze at 30–240 fps"
       },
       "stuck": {
         "mark": "ok",
@@ -2328,7 +2328,7 @@
       },
       "maze": {
         "mark": "ok",
-        "note": "exact arcade 28\u00d731 (240+4 dots), 0 dead ends, 0/244 unreachable, symmetric, drawn as the arcade double outline at every window size and DPR tested"
+        "note": "exact arcade 28×31 (240+4 dots), 0 dead ends, 0/244 unreachable, symmetric, drawn as the arcade double outline at every window size and DPR tested"
       },
       "sound": {
         "mark": "minor",
@@ -2395,7 +2395,7 @@
     "output_tokens": 36135,
     "thinking_tokens": 14362,
     "tokens_total": null,
-    "cost_usd": 0.0,
+    "cost_usd": 0,
     "html_bytes": 44452,
     "note": "OpenRouter Claude Code fair cell on release day (2026-12-08): full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in a fresh empty sandboxed git cell via bench/run_cell.py claude-code-openrouter, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, 60-minute timer, no web tools, Claude Code on a Linux box (bubblewrap sandbox, the same box and isolation as minimax-m4 and glm-5.4). Meta Muse Ember 1.1 on OpenRouter's free tier, meta/muse-ember-1.1:free (served as meta/muse-ember-1.1-20261208:free, 1,048,576 context, quantization unknown); there is no paid endpoint for 1.1 yet (Meta has it free for one week). bench/or_proxy.py pinned the Meta endpoint (tag meta; Google Vertex also lists the model and was not used; fallbacks off); all 19 generations report provider Meta. Every request carried thinking adaptive with output_config.effort high and max_tokens 128000. No rate limits (19 of 19 requests returned 200, no 429s). The cell finished on its own (status done, exit 0, 19 turns, 324.9 s by Claude Code, 326.3 s wall): 18 tool calls (16 Bash, 2 Write), pacman.html 44,452 bytes. No web tools, no web fetch, no read outside the cell; git status shows only pacman.html. Cost is $0.00 because it ran on the free tier: OpenRouter's GET /api/v1/generation total_cost is 0 for all 19 generation ids (Claude Code's own $2.82 figure is a placeholder for a model it cannot price and was replaced with --rates 0,0,0,0). Tokens: 333,075 uncached input, 511,296 cache read, 0 cache write, 36,135 output (14,362 reasoning), matching the OpenRouter generation records. One attempt, no voided attempts, no smoke tests or canary on this key.",
     "released": "2026-12-08",
@@ -2498,15 +2498,15 @@
       },
       "ghosts": {
         "mark": "minor",
-        "note": "four distinct rules on a re-themed cast (bats): the red one chases by shortest path to the player's tile (BFS, not the arcade's straight-line target), 4 ahead (no up-quirk), 2 \u00d7 (3 ahead) \u2212 red, and one that runs to its corner within 7 tiles; 6/17/5/19/4/24/3 s waves with reversals (shorter than the arcade's), fright 7.5 s falling 0.45 s a level to a 3 s floor, flashes under 2 s, random turns, 200\u20131600 chain; eyes home from 200/200 random starts in \u22643.1 s and revive unfrightened (no re-eat); speed-only Elroy under 40 dots; tunnel slowdown; no freeze (fixed 1/120 s step); timer-only house release (0/2.2/6.2/10.4 s) restarted every life, so the fourth bat is often still home when a life ends (live: it flew 31 tiles against 166\u2013412 for the other three)"
+        "note": "four distinct rules on a re-themed cast (bats): the red one chases by shortest path to the player's tile (BFS, not the arcade's straight-line target), 4 ahead (no up-quirk), 2 × (3 ahead) − red, and one that runs to its corner within 7 tiles; 6/17/5/19/4/24/3 s waves with reversals (shorter than the arcade's), fright 7.5 s falling 0.45 s a level to a 3 s floor, flashes under 2 s, random turns, 200–1600 chain; eyes home from 200/200 random starts in ≤3.1 s and revive unfrightened (no re-eat); speed-only Elroy under 40 dots; tunnel slowdown; no freeze (fixed 1/120 s step); timer-only house release (0/2.2/6.2/10.4 s) restarted every life, so the fourth bat is often still home when a life ends (live: it flew 31 tiles against 166–412 for the other three)"
       },
       "stuck": {
         "mark": "ok",
-        "note": "never; fixed 1/120 s step, 6.75 tiles/s; a bot with the bats parked clears levels 1\u20133 in 64, 64 and 62 s; live 90 s run: 320 path tiles, no stuck events"
+        "note": "never; fixed 1/120 s step, 6.75 tiles/s; a bot with the bats parked clears levels 1–3 in 64, 64 and 62 s; live 90 s run: 320 path tiles, no stuck events"
       },
       "maze": {
         "mark": "ok",
-        "note": "its own 31\u00d729 layout (a mirrored half), not the arcade maze; 335 pellets (331 + 4 power stars), 0 dead ends, 0/335 unreachable, symmetric, wrapping tunnel on row 13, house shut to the player"
+        "note": "its own 31×29 layout (a mirrored half), not the arcade maze; 335 pellets (331 + 4 power stars), 0 dead ends, 0/335 unreachable, symmetric, wrapping tunnel on row 13, house shut to the player"
       },
       "sound": {
         "mark": "minor",
@@ -2542,7 +2542,7 @@
       },
       "ghosts": {
         "mark": "ok",
-        "note": "four targeting rules incl. both up-quirks, 7/20/7/20/5/20/5 waves, Elroy, dot-count release, fright reversal with a 200\u20131600 chain, eyes home and revive unfrightened, tunnel slowdown, fixed 1/120 s step so no freeze at any fps"
+        "note": "four targeting rules incl. both up-quirks, 7/20/7/20/5/20/5 waves, Elroy, dot-count release, fright reversal with a 200–1600 chain, eyes home and revive unfrightened, tunnel slowdown, fixed 1/120 s step so no freeze at any fps"
       },
       "stuck": {
         "mark": "ok",
@@ -2550,7 +2550,7 @@
       },
       "maze": {
         "mark": "ok",
-        "note": "classic 28\u00d731 (240+4), 0 dead ends, 0/244 unreachable, symmetric"
+        "note": "classic 28×31 (240+4), 0 dead ends, 0/244 unreachable, symmetric"
       },
       "sound": {
         "mark": "minor",
@@ -2586,7 +2586,7 @@
       },
       "ghosts": {
         "mark": "major",
-        "note": "an eaten Blinky revives at its start tile below the ghost house, its exit step can only go up into the wall there, so it stays frozen in place (still deadly) until Pac-Man dies or the level ends. Otherwise four targeting rules (no up-quirks), scatter/chase with no reversal on a switch, random fright with a 200\u20131600 chain, no Elroy, eyes fly home through walls in 0.9 s"
+        "note": "an eaten Blinky revives at its start tile below the ghost house, its exit step can only go up into the wall there, so it stays frozen in place (still deadly) until Pac-Man dies or the level ends. Otherwise four targeting rules (no up-quirks), scatter/chase with no reversal on a switch, random fright with a 200–1600 chain, no Elroy, eyes fly home through walls in 0.9 s"
       },
       "stuck": {
         "mark": "ok",
@@ -2594,7 +2594,7 @@
       },
       "maze": {
         "mark": "major",
-        "note": "its own 28\u00d731 layout, not the arcade maze: 16 dead ends, asymmetric bottom rows, sealed black voids beside the tunnel; 0/261 unreachable; every death refills all the dots, so a level must be cleared in one life"
+        "note": "its own 28×31 layout, not the arcade maze: 16 dead ends, asymmetric bottom rows, sealed black voids beside the tunnel; 0/261 unreachable; every death refills all the dots, so a level must be cleared in one life"
       },
       "sound": {
         "mark": "minor",
@@ -2630,7 +2630,7 @@
       },
       "ghosts": {
         "mark": "minor",
-        "note": "four targeting rules incl. Pinky's up-quirk (not Inky's), 7/20/7/20/5/20/5 waves with reversals, fright reversal, flashing and a 200\u20131600 chain, eyes home and revive, fixed 1/120 s step so no freeze; timer-only house release, no Elroy, no tunnel slowdown, and a ghost revived during the same power pellet comes out frightened again and can be eaten twice"
+        "note": "four targeting rules incl. Pinky's up-quirk (not Inky's), 7/20/7/20/5/20/5 waves with reversals, fright reversal, flashing and a 200–1600 chain, eyes home and revive, fixed 1/120 s step so no freeze; timer-only house release, no Elroy, no tunnel slowdown, and a ghost revived during the same power pellet comes out frightened again and can be eaten twice"
       },
       "stuck": {
         "mark": "ok",
@@ -2638,11 +2638,55 @@
       },
       "maze": {
         "mark": "ok",
-        "note": "28\u00d731 custom simplified layout (277+4 dots, not the arcade grid), 0 dead ends, 0/281 unreachable, symmetric"
+        "note": "28×31 custom simplified layout (277+4 dots, not the arcade grid), 0 dead ends, 0/281 unreachable, symmetric"
       },
       "sound": {
         "mark": "minor",
         "note": "master gain, continuous siren that changes pitch for fright, two-tone waka, power, eat ghost, fruit, extra life, death, level clear, mute; the start jingle is a four-note arpeggio, not the Pac-Man intro, and eyes have no sound"
+      }
+    }
+  },
+  {
+    "slug": "gemini-helium",
+    "harness": "OpenRouter / Claude Code",
+    "run": "claude-code-openrouter__google--gemini-helium",
+    "requested": "google/gemini-helium",
+    "actual": "google/gemini-helium",
+    "effort": "high",
+    "duration_ms": 319388,
+    "input_tokens": 150168,
+    "cached_input_tokens": 2544134,
+    "cache_write_tokens": 0,
+    "output_tokens": 75110,
+    "thinking_tokens": 28373,
+    "tokens_total": null,
+    "cost_usd": 0.97938705,
+    "html_bytes": 83530,
+    "note": "OpenRouter Claude Code fair cell on release day (2026-12-18): full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in an empty git cell via bench/run_cell.py claude-code-openrouter, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, 60-minute timer, no web tools, Claude Code 2.1.352 on a Linux box. Gemini Helium (google/gemini-helium, 1,048,576 context) pinned to Google AI Studio (endpoint tag google-ai-studio, standard tier) via bench/or_proxy.py with fallbacks off; 35 HTTP 200 responses (all Google AI Studio; 7 transient 429s retried automatically), 38 turns, 319.4 s Claude Code / 319.6 s wall, exit 0. Priced at published OpenRouter standard rates ($1.50 uncached input, $0.075 cache read, $7.50 output per 1M), giving $0.97938705, matching the sum of OpenRouter GET /api/v1/generation total_cost over all 35 generations ($0.97938705) and exact token counts (150,168 uncached input, 2,544,134 cache read, 75,110 output incl. 28,373 reasoning).",
+    "released": "2026-12-18",
+    "display_model": "Gemini Helium",
+    "phase": 2,
+    "score": 96,
+    "score_notes": {
+      "controls": {
+        "mark": "minor",
+        "note": "arrows, WASD, Enter/Space/click/tap start, P/Esc pause, M mute, pointer-swipe touch, buffered turns with ±0.42-tile cornering, instant 180° reverse, pre-buffer during READY, auto-pause on hidden tab, preventDefault, no page scroll; no key-repeat filter (held P/Esc or M toggles on every repeat) and no mid-game restart; in-gallery keys pass in Chromium"
+      },
+      "ghosts": {
+        "mark": "ok",
+        "note": "arcade targeting incl. Pinky and Inky up-quirk and four no-up tiles, 7/20/7/20/5/20/5 waves with reversals, dot counters 0/30/60 + 4 s idle timer + 7/17/32 global counter after a death, Cruise Elroy 20/10 gated on Clyde leaving, tunnel slowdown, fright 200–1600 with flashes, BFS eyes home and revive unfrightened (no re-eat); all four ghosts roam 136–390 path tiles in 90 s"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; 209.6 path tiles in 90 s, 0 on-wall, 60.0 fps"
+      },
+      "maze": {
+        "mark": "ok",
+        "note": "classic 28×31 arcade layout (240+4 dots), 0 dead ends, 0/244 unreachable, symmetric, ghost-only door, row-14 warp tunnel"
+      },
+      "sound": {
+        "mark": "ok",
+        "note": "master gain, full arcade intro with triangle bass line and ascending flourish, alternating two-tone waka, continuous pitch-rising siren with distinct fright and eyes modes, power, eat ghost, fruit, extra life, death, level clear, persisted mute; siren stops on pause, death and hidden tab"
       }
     }
   }
