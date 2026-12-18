@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
-## 2026-12-18: add gemini-helium (96) (PR #PRN)
+## 2026-12-18: add gemini-helium (96) (PR #85)
 
 - **What changed:** a new card, `gemini-helium` (Gemini Helium, released 2026-12-18), scored 96 on v5 (v4 96, v3 97, v2 95). Classic 28×31 arcade maze (240+4 dots, 0 dead ends, symmetric) with full arcade ghost AI (Pinky and Inky up-quirk, no-up tiles, wave table, dot counters + idle timer + post-death global counter, Cruise Elroy, tunnel slowdown, BFS eyes home and unfrightened revive) and full Web Audio synth (classic intro with bass line, alternating waka, continuous normal/fright/eyes siren); one v2 minor on Controls (no key-repeat filter on P/Esc/M, no mid-game restart). Measured sprite fit (0.99 / 1.00) and sizes (1.60 / 1.62 tiles) set 0/0 v5 floors; visual check costs −7 (soft wall glow V1 minor −3; monospace font, LVL 1 label, dark bezel + bottom hint/button bar, PLAYER ONE overlapping Blinky on READY V5 major −4) and extras add +6 (fruit +3, CHARACTER / NICKNAME attract screen +2, level-clear wall flash +1). Scoring docs v2–v5 gain its rows. `bench/or_proxy.py` gains a provider pin for `google/gemini-helium` (`google-ai-studio`).
 - **Operator:** none for the site. Judged by one reviewer, not two blind judges; re-judge the usual v5 way if needed.
