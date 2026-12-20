@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
-## 2026-12-20: add muse-glimmer-1-5 (58) (PR #PRN)
+## 2026-12-20: add muse-glimmer-1-5 (58) (PR #86)
 
 - **What changed:** a new card, `muse-glimmer-1-5` (Muse Glimmer 1.5, released 2026-12-18), scored 58 (v2 58; two major marks, so the v3–v5 adjustments don't apply). It is a playable chase game with fruit, a level clear and a siren, but it repeats the two major faults of mistral-5-nano. Ghosts: an eaten Blinky sends its eyes to the door tile (14,11), which is also Blinky's spawn, and the `entering` step only descends while `y < spawnY`, so Blinky stays in `entering` at the door for the rest of the life. Maze: an invented symmetric 28×31 layout with 8 dead ends, and every death refills all the dots, so a level must be cleared in one life. Controls (no key-repeat filter on P/Esc/M, no mid-game restart) and Sound (no intro tune, no master gain) are minor; Pac-Man never gets stuck, and keys reach it in the gallery in Chromium. It ties mistral-5-nano, glm-5.4 and claude-opus-5 at 58. Scoring docs v2 to v5 gain its rows; ranks below it move down one. `bench/or_proxy.py` gains a provider pin for `meta/muse-glimmer-1.5` (DeepInfra, tag `deepinfra/fp4`).
 - **Operator:** none for the site. Judged by one reviewer, not two blind judges; re-judge the usual v5 way if needed.
