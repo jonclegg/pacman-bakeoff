@@ -2689,5 +2689,49 @@
         "note": "master gain, full arcade intro with triangle bass line and ascending flourish, alternating two-tone waka, continuous pitch-rising siren with distinct fright and eyes modes, power, eat ghost, fruit, extra life, death, level clear, persisted mute; siren stops on pause, death and hidden tab"
       }
     }
+  },
+  {
+    "slug": "muse-glimmer-1-5",
+    "harness": "OpenRouter / Claude Code",
+    "run": "claude-code-openrouter__meta--muse-glimmer-1.5",
+    "requested": "meta/muse-glimmer-1.5",
+    "actual": "meta/muse-glimmer-1.5",
+    "effort": "high",
+    "duration_ms": 508279,
+    "input_tokens": 249175,
+    "cached_input_tokens": 2336000,
+    "cache_write_tokens": 0,
+    "output_tokens": 44395,
+    "thinking_tokens": 19543,
+    "tokens_total": null,
+    "cost_usd": 0.2214665,
+    "html_bytes": 35473,
+    "note": "OpenRouter Claude Code fair cell (2026-12-20): full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in an empty sandboxed git cell via bench/run_cell.py claude-code-openrouter, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, 60-minute timer, no web tools, Claude Code 2.1.352 on a Linux box (bubblewrap sandbox). Meta Muse Glimmer 1.5 (meta/muse-glimmer-1.5, served as meta/muse-glimmer-1.5-20261218, 1,048,576 context), released 2026-12-18; distinct from the earlier muse-glimmer-30b card (Muse Glimmer 1.0). Two endpoints were live (DeepInfra deepinfra/fp4 and Inworld); bench/or_proxy.py pinned DeepInfra (tag deepinfra/fp4, fp4) with fallbacks off, and all 88 assistant messages report provider DeepInfra. Every request carried thinking adaptive with output_config.effort high and max_tokens 128000. One try: 51 requests, all 200, no 429s or retries; the cell finished on its own (status done, exit 0, 51 turns, 508.3 s by Claude Code, 509.1 s wall). Tokens: 249,175 uncached input, 2,336,000 cache read, 0 cache write, 44,395 output (19,543 reasoning). Claude Code has no price for this model (costBasis unknown) and reported a placeholder $3.52, so cost_usd is those tokens at the listed DeepInfra rates ($0.30 input, $0.04 cache read, $1.20 output per 1M; openrouter.ai/api/v1/models/meta/muse-glimmer-1.5/endpoints, read 2026-12-20), $0.2214665, equal to the sum of OpenRouter's GET /api/v1/generation total_cost over the 51 generations ($0.2214665), whose token counts match. The model wrote pacman.html in one Write about a minute in, then tested the maze with python, tried headless Chrome (which hung in the sandbox), and ran the logic in node with DOM stubs, patching movement, level-clear and fruit with 10 Edits; it deleted its test files at the end, leaving only pacman.html in git status. No web tools; no reads outside the cell. It noted itself that ghost release is timer-based rather than dot-count-based.",
+    "released": "2026-12-18",
+    "display_model": "Muse Glimmer 1.5",
+    "phase": 2,
+    "score": 58,
+    "score_notes": {
+      "controls": {
+        "mark": "minor",
+        "note": "arrows, WASD, Enter/Space/click start, P/Esc pause, M mute (plus SOUND buttons), swipe and an on-screen D-pad on touch screens, preventDefault on arrows/Space/Enter, turns buffered to the next tile centre, instant reverse; no key-repeat filter (held P/Esc or M toggles on every repeat) and no mid-game restart; in-gallery keys pass in Chromium"
+      },
+      "ghosts": {
+        "mark": "major",
+        "note": "an eaten Blinky never comes back into play: its eyes head for the door tile (14,11), which is also Blinky's spawn, and the entering step only moves down while y < spawnY, so it stays in entering at the door for the rest of the life (forced in headless Chromium: still entering after 8 s, harmless); Pinky, Inky and Clyde revive and leave. Otherwise four targeting rules incl. Pinky's up-quirk (Pinky aims 4 ahead, Inky has no up-quirk), 7/20/7/20/5/20/5 waves with no reversal on a switch, timer release, random fright with flashing and a 200–1600 chain, tunnel slowdown, no Elroy; a ghost revived during the same power pellet comes back frightened"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; 189.5 path tiles in 90 s, 0 on-wall, no stuck events, 60.0 fps"
+      },
+      "maze": {
+        "mark": "major",
+        "note": "its own symmetric 28×31 layout, not the arcade maze: 306+6 dots with 6 energizers, 8 dead ends at (9,18), (18,18), (7,19), (10,19), (17,19), (20,19), (9,20), (18,20); 0/312 unreachable, ghost-only door, row-14 tunnel; every death refills all the dots (resetLevel rebuilds the pellets; forced death 309 → 312), so a level must be cleared in one life"
+      },
+      "sound": {
+        "mark": "minor",
+        "note": "context created and resumed in the first key, click or tap, alternating two-tone waka, continuous triangle siren with a slow LFO (no fright or eyes variant), power, eat ghost, fruit, extra life, death, level-clear jingle, mute; no intro tune and no master gain"
+      }
+    }
   }
 ]
