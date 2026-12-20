@@ -24,6 +24,7 @@ PROVIDERS_BY_VENDOR = {
 PROVIDERS_BY_MODEL = {
     "deepseek/deepseek-v4.1-flash-1214": ["cloudflare"],
     "google/gemini-helium": ["google-ai-studio"],
+    "meta/muse-glimmer-1.5": ["deepinfra/fp4"],
     "meta/muse-ember-1.1:free": ["meta"],
     "mistralai/mistral-5-flash": ["mistral/zdr"],
     "moonshotai/kimi-k3.1-pro": ["moonshotai/mxfp4"],
