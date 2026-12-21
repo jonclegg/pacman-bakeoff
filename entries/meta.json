@@ -2733,5 +2733,49 @@
         "note": "context created and resumed in the first key, click or tap, alternating two-tone waka, continuous triangle siren with a slow LFO (no fright or eyes variant), power, eat ghost, fruit, extra life, death, level-clear jingle, mute; no intro tune and no master gain"
       }
     }
+  },
+  {
+    "slug": "claude-sonnet-5-6",
+    "harness": "OpenRouter / Claude Code",
+    "run": "claude-code-openrouter__anthropic--claude-sonnet-5.6",
+    "requested": "anthropic/claude-sonnet-5.6",
+    "actual": "anthropic/claude-sonnet-5.6-20261221",
+    "effort": "high",
+    "duration_ms": 510506,
+    "input_tokens": 36,
+    "cached_input_tokens": 1214447,
+    "cache_write_tokens": 115916,
+    "output_tokens": 76259,
+    "thinking_tokens": 31008,
+    "tokens_total": null,
+    "cost_usd": 1.1738967,
+    "html_bytes": 54890,
+    "note": "OpenRouter Claude Code fair cell (2026-12-21): full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in an empty sandboxed git cell via bench/run_cell.py claude-code-openrouter, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, 60-minute timer, no web tools, Claude Code 2.1.352 on a Linux box. Anthropic Claude Sonnet 5.6 (anthropic/claude-sonnet-5.6, served as anthropic/claude-sonnet-5.6-20261221, 1,000,000 context), released 2026-12-21. bench/or_proxy.py pinned Anthropic (tag anthropic) with fallbacks off, and all 18 generations report provider Anthropic. Every request carried thinking adaptive with output_config.effort high and max_tokens 128000. One try: 18 requests, all 200, no 429s or retries; the cell finished on its own (status done, exit 0, 26 turns, 510.5 s by Claude Code, 511.5 s wall). Tokens: 36 uncached input, 1,214,447 cache read, 115,916 5m cache write, 76,259 output (31,008 reasoning). Claude Code reported a placeholder $3.24 (costBasis unknown), so cost_usd is those tokens at the listed OpenRouter Anthropic rates ($2 input, $0.10 cache read, $2.50 5m cache write, $10 output per 1M; openrouter.ai/api/v1/models/anthropic/claude-sonnet-5.6/endpoints, read 2026-12-21), $1.1738967, equal to the sum of OpenRouter's GET /api/v1/generation total_cost over all 18 generations ($1.1738967). The model declined to recreate Pac-Man's copyrighted characters, art, maze or sounds and built an original mouse-and-cats pantry maze-chase game, Midnight Munch, with three 25x27 mazes, four cats (Rusty, Duchess, Sage, Biscuit), cheese power-ups, bonus treats and Web Audio synth. It tested the mazes in Node/Python and drove the game in headless Chrome via CDP inside _test/, deleting _test/ at the end to leave only pacman.html in git status. No web tools; no reads outside the cell.",
+    "released": "2026-12-21",
+    "display_model": "Claude Sonnet 5.6",
+    "phase": 2,
+    "score": 79,
+    "score_notes": {
+      "controls": {
+        "mark": "minor",
+        "note": "arrows, WASD, Enter/Space/click start, P/Esc pause, Q (while paused) quit to title, M mute, preventDefault on arrows/Space/Enter, buffered turns with ±0.45-tile early/late cornering, instant reverse, held-key fallback on keyup, key-repeat filter on start/pause/mute, auto-pause on blur and hidden tab, no page scroll; no touch/swipe support and no mid-game restart; in-gallery keys pass in Chromium"
+      },
+      "ghosts": {
+        "mark": "ok",
+        "note": "four distinct arcade targeting rules on a re-themed cast (cats: Rusty, Duchess, Sage, Biscuit): direct, 4 ahead (no up-quirk), 2 × (2 ahead) − Rusty, and shy within √56 tiles; 7/20/7/20/5/20/5 waves with reversals, dot counters 0/0/30/60 + 4 s idle timer + 7/17/32 post-death global counter, Cruise Elroy 20/10 gated on Biscuit leaving the bed, row-13 tunnel slowdown, fright with flashes and 200–1600 chain, caught cats roll home as yarn via BFS and revive unscared in 1.3–2.1 s (no re-eat), fixed 1/120 s step"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; fixed 1/120 s step, 61 fps live, 0 on-wall, 0 console/page errors"
+      },
+      "maze": {
+        "mark": "ok",
+        "note": "three original symmetric 25×27 layouts (The Pantry 236+4, The Cellar 239+4, The Bakery 265+4) rotating every two levels, not the arcade maze; 0 dead ends and 0 unreachable in all three, ghost-only door, row-13 wrapping tunnel, death preserves eaten crumbs"
+      },
+      "sound": {
+        "mark": "minor",
+        "note": "master gain, context created in a gesture and suspended on pause/blur/hidden, original 19-note start jingle with bass (not the Pac-Man intro), alternating two-tone crumb crunch + noise, cheese power-up, cat meow on catch, treat, extra life, death, clear jingle, mute (not persisted), looping background music (sneak bassline speeding up with progress, fright arpeggio, yarn return); no continuous siren"
+      }
+    }
   }
 ]
