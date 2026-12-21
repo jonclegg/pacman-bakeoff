@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAC-MAN</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{display:block;outline:none;cursor:default}
+</style>
+</head>
+<body>
+<canvas id="screen" width="672" height="864" aria-label="Pac-Man game. Arrow keys or WASD to move, P to pause, M to mute."></canvas>
+<script>
+'use strict';
+/* ============================================================================
+   PAC-MAN - a single-file recreation of the arcade game.
+   Native resolution 224x288 (28x36 tiles of 8px), simulated at a fixed 60 Hz.
+   Actor positions are whole pixels; a tile's centre is at offset 4,4.
+   ========================================================================== */
+
+// ---------------------------------------------------------------- constants --
+const W = 224, H = 288, T = 8, COLS = 28, ROWS = 36, STEP = 1 / 60;
+const FULL_SPEED = 75.7576 / 60;             // pixels per tick at "100%"
+const UP = 0, LEFT = 1, DOWN = 2, RIGHT = 3, NONE = -1;
+const DX = [0, -1, 0, 1], DY = [-1, 0, 1, 0];
+const opp = d => (d + 2) & 3;
+const mod = (a, n) => ((a % n) + n) % n;
+
+const C = {
+  wall: '#2121ff', flash: '#dedeff', dot: '#ffb897', door: '#ffb8ff', pac: '#ffff00',
+  red: '#ff0000', pink: '#ffb8ff', cyan: '#00ffff', orange: '#ffb852',
+  white: '#dedeff', fright: '#2121ff', peach: '#ffb897'
+};
+const GHOST_COLORS = [C.red, C.pink, C.cyan, C.orange];
+
+// '#' wall, '=' ghost house, '-' door, '_' outside the maze, '.' dot, 'o' energizer
+const MAZE = [
+  '############################',
+  '#............##............#',
+  '#.####.#####.##.#####.####.#',
+  '#o####.#####.##.#####.####o#',
+  '#.####.#####.##.#####.####.#',
+  '#..........................#',
+  '#.####.##.########.##.####.#',
+  '#.####.##.########.##.####.#',
+  '#......##....##....##......#',
+  '######.##### ## #####.######',
+  '_____#.##### ## #####.#_____',
+  '_____#.##          ##.#_____',
+  '_____#.## ===--=== ##.#_____',
+  '######.## =      = ##.######',
+  '      .   =      =   .      ',
+  '######.## =      = ##.######',
+  '_____#.## ======== ##.#_____',
+  '_____#.##          ##.#_____',
+  '_____#.## ######## ##.#_____',
+  '######.## ######## ##.######',
+  '#............##............#',
+  '#.####.#####.##.#####.####.#',
+  '#.####.#####.##.#####.####.#',
+  '#o..##.......  .......##..o#',
+  '###.##.##.########.##.##.###',
+  '###.##.##.########.##.##.###',
+  '#......##....##....##......#',
+  '#.##########.##.##########.#',
+  '#.##########.##.##########.#',
+  '#..........................#',
+  '############################'
+];
+const MAZE_TOP = 3, TUNNEL_ROW = 17;
+const cell = (x, y) => {
+  const r = MAZE[y - MAZE_TOP];
+  return r && x >= 0 && x < COLS ? r[x] : '_';
+};
+function isOpen(x, y) {
+  if (y === TUNNEL_ROW && (x < 0 || x >= COLS)) return true;
+  const c = cell(x, y);
+  return c === '.' || c === 'o' || c === ' ';
+}
+
+// ------------------------------------------------------------- level tables --
+// [pac, ghost, tunnel, elroy1, elroy2, pacFright, ghostFright] in percent
+const SPEEDS = [
+  [80, 75, 40, 80, 85, 90, 50],
+  [90, 85, 45, 90, 95, 95, 55],
+  [100, 95, 50, 100, 105, 100, 60],
+  [90, 95, 50, 100, 105, 90, 60]
+];
+const FRIGHT_SECS = [6, 5, 4, 3, 2, 5, 2, 2, 1, 5, 2, 1, 1, 3, 1, 1, 0, 1, 0];
+const FLASHES =     [5, 5, 5, 5, 5, 5, 5, 5, 3, 5, 5, 3, 3, 5, 3, 3, 0, 3, 0];
+const ELROY =       [20, 30, 40, 40, 40, 50, 50, 50, 60, 60, 60, 80, 80, 80, 100, 100, 100, 100, 120];
+const FRUIT_OF =    [0, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7];
+const FRUIT_PTS =   [100, 300, 500, 700, 1000, 2000, 3000, 5000];
+const at = (arr, lvl) => arr[Math.min(lvl, arr.length) - 1];
+
+function levelSpec(l) {
+  const s = SPEEDS[l === 1 ? 0 : l < 5 ? 1 : l < 21 ? 2 : 3].map(p => p / 100 * FULL_SPEED);
+  return {
+    pac: s[0], ghost: s[1], tunnel: s[2], elroy1: s[3], elroy2: s[4], pacFright: s[5], ghostFright: s[6],
+    frightTicks: at(FRIGHT_SECS, l) * 60, flashes: at(FLASHES, l),
+    elroyDots: at(ELROY, l), fruit: at(FRUIT_OF, l),
+    // alternating scatter / chase durations in ticks
+    waves: (l === 1 ? [7, 20, 7, 20, 5, 20, 5] : l < 5 ? [7, 20, 7, 20, 5, 1033, 1 / 60]
+      : [5, 20, 5, 20, 5, 1037, 1 / 60]).map(s => Math.round(s * 60)),
+    dotLimit: l === 1 ? [0, 0, 30, 60] : l === 2 ? [0, 0, 0, 50] : [0, 0, 0, 0],
+    idleLimit: l < 5 ? 240 : 180
+  };
+}
+
+// ------------------------------------------------------------------ canvases --
+const screen = document.getElementById('screen'), sctx = screen.getContext('2d', { alpha: false });
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
+}
+const buf = makeCanvas(W, H), g = buf.getContext('2d', { alpha: false });
+g.imageSmoothingEnabled = false;
+
+function resize() {
+  // Prefer a whole-number device pixel scale so every game pixel is square and crisp.
+  const dpr = window.devicePixelRatio || 1;
+  const fit = Math.max(0.5, Math.min((innerWidth - 12) * dpr / W, (innerHeight - 12) * dpr / H));
+  const whole = Math.floor(fit);
+  const show = whole / fit >= 0.84 ? whole : fit, back = Math.ceil(show);
+  screen.width = W * back; screen.height = H * back;
+  screen.style.width = W * show / dpr + 'px';
+  screen.style.height = H * show / dpr + 'px';
+  sctx.imageSmoothingEnabled = false;
+  draw();
+}
+
+// ------------------------------------------------------------------- sprites --
+function spriteFrom(rows, pal) {
+  const w = Math.max(...rows.map(r => r.length)), c = makeCanvas(w, rows.length), x = c.getContext('2d');
+  rows.forEach((r, j) => [...r].forEach((ch, i) => {
+    if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, j, 1, 1); }
+  }));
+  return c;
+}
+
+// Pac-Man: a disc with a wedge removed. size is odd; the mouth faces `dir`.
+function pacSprite(size, dir, half, apex) {
+  const c = makeCanvas(size, size), x = c.getContext('2d'), m = (size - 1) / 2, R = size / 2;
+  x.fillStyle = C.pac;
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    const px = i - m, py = j - m;
+    if (px * px + py * py > R * R - R * 0.16) continue;
+    const fwd = px * DX[dir] + py * DY[dir], side = Math.abs(px * DY[dir]) + Math.abs(py * DX[dir]);
+    if (half > 0 && Math.atan2(side, fwd - apex * size / 13) < half) continue;
+    x.fillRect(i, j, 1, 1);
+  }
+  return c;
+}
+const PAC = [], BIGPAC = [];
+for (let d = 0; d < 4; d++) {
+  PAC[d] = [pacSprite(13, d, 0, 0), pacSprite(13, d, 0.50, -3), pacSprite(13, d, 0.84, -2)];
+  BIGPAC[d] = [pacSprite(31, d, 0, 0), pacSprite(31, d, 0.50, -3), pacSprite(31, d, 0.84, -2)];
+}
+const DEATH = [];
+for (let i = 0; i < 10; i++) DEATH.push(pacSprite(13, UP, 0.55 + i * 0.265, i < 4 ? -1.5 + i * 0.5 : 0));
+DEATH.push(spriteFrom([
+  '......#......', '.#....#....#.', '..#...#...#..', '...#.....#...', '.............', '.............',
+  '###.......###', '.............', '.............', '...#.....#...', '..#...#...#..', '.#....#....#.', '......#......'
+], { '#': C.pac }));
+
+const GHOST_TOP = [
+  '.....####.....', '...########...', '..##########..', '.############.', '.############.', '.############.',
+  '##############', '##############', '##############', '##############', '##############', '##############'
+];
+const GHOST_FEET = [
+  ['##.###..###.##', '#...##..##...#'],
+  ['####.####.####', '.##...##...##.']
+];
+const EYE_POS = [[2, 1], [1, 3], [2, 4], [3, 3]];      // left eye origin for each direction
+const PUPIL = [[1, 0], [0, 2], [1, 3], [2, 2]];
+function drawEyesOn(x, dir) {
+  const [ex, ey] = EYE_POS[dir], [px, py] = PUPIL[dir];
+  for (const o of [0, 6]) {
+    x.fillStyle = C.white;
+    x.fillRect(ex + o + 1, ey, 2, 5); x.fillRect(ex + o, ey + 1, 4, 3);
+    x.fillStyle = '#2121de';
+    x.fillRect(ex + o + px, ey + py, 2, 2);
+  }
+}
+const ghostBody = (color, f) => spriteFrom([...GHOST_TOP, ...GHOST_FEET[f]], { '#': color });
+const GHOST = GHOST_COLORS.map(col => [0, 1, 2, 3].map(d => [0, 1].map(f => {
+  const c = ghostBody(col, f); drawEyesOn(c.getContext('2d'), d); return c;
+})));
+const EYES = [0, 1, 2, 3].map(d => { const c = makeCanvas(14, 14); drawEyesOn(c.getContext('2d'), d); return c; });
+const SCARED = [[C.fright, C.peach], [C.white, C.red]].map(([body, face]) => [0, 1].map(f => {
+  const c = ghostBody(body, f), x = c.getContext('2d');
+  x.fillStyle = face;
+  x.fillRect(4, 5, 2, 2); x.fillRect(8, 5, 2, 2);
+  for (const i of [2, 3, 6, 7, 10, 11]) x.fillRect(i, 9, 1, 1);
+  for (const i of [1, 4, 5, 8, 9, 12]) x.fillRect(i, 10, 1, 1);
+  return c;
+}));
+// Blinky, darned back together, for the third intermission
+const PATCHED = [0, 1].map(f => {
+  const c = ghostBody(C.red, f), x = c.getContext('2d');
+  drawEyesOn(x, LEFT); x.fillStyle = C.peach;
+  for (const [i, j] of [[9, 8], [10, 9], [11, 10], [9, 10], [11, 8], [8, 11], [12, 11], [10, 11]]) x.fillRect(i, j, 1, 1);
+  return c;
+});
+const BARE = [0, 1].map(f => spriteFrom([
+  '......................',
+  '..............ppppp...',
+  '.............ppppppp..',
+  '.............pwwpwwpp.',
+  '.............pwbpwbpp.',
+  '............pppppppp..',
+  'rr..rrr....ppppppppp..',
+  'rrrrrrrrrrrpppppppp...',
+  f ? '.rrrrrrrrrrppp.ppp....' : 'rrr.rrrrrrr.ppp.ppp...',
+], { p: C.peach, w: C.white, b: '#2121de', r: C.red }));
+
+const FP = { r: '#ff0000', g: '#00d000', l: '#90ff70', w: '#ffffff', o: '#ffa040', b: '#de9751', y: '#ffff00', c: '#50b8ff', B: '#2121ff' };
+const FRUIT = [
+  ['............bb', '..........bbbb', '........bb.b..', '.......b...b..', '..rrr.b....b..', '.rrrrbrr..b...', 'rrrrbrrrr.b...',
+   'rrrrrrrrrrbrr.', 'rwrrrrrrrrbrrr', 'rrwrrrrrrrrrrr', '.rrrrrrrwrrrrr', '..rrr.rrrwrrrr', '.......rrrrrr.', '........rrrr..'],
+  ['......w......', '...gggwggg...', '.rrgggggggrr.', 'rrrrrgggrrrrr', 'rwrrrrgrrrwrr', 'rrrrwrrrrrrrr', 'rrrrrrrwrrrwr',
+   '.rrwrrrrrrrr.', '.rrrrrrwrrwr.', '..rrwrrrrrr..', '...rrrrwrr...', '....rrrrr....', '.....rrr.....'],
+  ['.......ggg...', '.....bggggg..', '.....bggg....', '..ooobooooo..', '.oooobooooooo', 'ooooooooooooo', 'ooooooooooooo',
+   'ooooooooooooo', 'ooooooooooooo', 'ooooooooooooo', '.ooooooooooo.', '..ooooooooo..', '....ooooo....'],
+  ['.......bb....', '......bb.....', '..rrr.b.rrr..', '.rrrrrbrrrrr.', 'rrrrrrrrrrrrr', 'rrrrrrrrrwrrr', 'rrrrrrrrrrwrr',
+   'rrrrrrrrrrwrr', 'rrrrrrrrrrrrr', 'rrrrrrrrrrrrr', '.rrrrrrrrrrr.', '..rrrrrrrrr..', '...rrr.rrr...'],
+  ['....bbbbb....', '......b......', '....ggbgg....', '..gglgglggl..', '.glgglgglggl.', '.lgglgglgglg.', 'gglgglgglgglg',
+   'glgglgglgglgg', 'lgglgglgglggl', '.glgglgglggl.', '.lgglgglgglg.', '..glgglgglg..', '....lgglg....'],
+  ['......r......', '.....rrr.....', 'B...rryrr...B', 'B..rryyyrr..B', 'B..ryyyyyr..B', 'BB.yyyyyyy.BB', 'BBByyyyyyyBBB',
+   '.BBByyyyyBBB.', '..BBByyyBBB..', '....B.y.B....', '......y......', '......y......', '......y......'],
+  ['.....yyy.....', '...yyyyyyy...', '..yyyyyyyyy..', '..ywyyyyyyy..', '.yywyyyyyyyy.', '.ywyyyyyyyyy.', '.ywyyyyyyyyy.',
+   '.ywyyyyyyyyy.', 'yywyyyyyyyyyy', 'yyyyyyyyyyyyy', 'ccccccccccccc', '.cccwwwccccc.', '.....www.....'],
+  ['...ccccc...', '..ccccccc..', '.ccc...ccc.', '.ccccccccc.', '..ccccccc..', '....www....', '.....ww....',
+   '.....ww....', '.....wwww..', '.....ww....', '.....wwww..', '.....ww....', '......w....']
+].map(r => spriteFrom(r, FP));
+
+// ---------------------------------------------------------------- pixel font --
+const FONT = {
+  '0': '384cc6c6c66438', '1': '1838181818187e', '2': '7cc60e3c78e0fe', '3': '7e0c183c06c67c', '4': '1c3c6cccfe0c0c',
+  '5': 'fcc0fc0606c67c', '6': '3c60c0fcc6c67c', '7': 'fec60c18303030', '8': '7cc6c67cc6c67c', '9': '7cc6c67e060c78',
+  A: '386cc6c6fec6c6', B: 'fcc6c6fcc6c6fc', C: '3c66c0c0c0663c', D: 'f8ccc6c6c6ccf8', E: 'fec0c0fcc0c0fe', F: 'fec0c0fcc0c0c0',
+  G: '3e60c0cec6663e', H: 'c6c6c6fec6c6c6', I: '7e18181818187e', J: '1e060606c6c67c', K: 'c6ccd8f0f8dcce', L: '6060606060607e',
+  M: 'c6eefefed6c6c6', N: 'c6e6f6fedecec6', O: '7cc6c6c6c6c67c', P: 'fcc6c6c6fcc0c0', Q: '7cc6c6c6decc7a', R: 'fcc6c6cef8dcce',
+  S: '78ccc07c06c67c', T: '7e181818181818', U: 'c6c6c6c6c6c67c', V: 'c6c6c6ee7c3810', W: 'c6c6d6fefeeec6', X: 'c6ee7c387ceec6',
+  Y: '6666663c181818', Z: 'fe0e1c3870e0fe', '!': '1c1c1c18180018', '-': '0000007c000000', '.': '00000000006060', '/': '02060c183060c0',
+  '"': '6c6c4800000000'
+};
+const glyphs = {};
+function text(str, x, y, color) {
+  for (const ch of str) {
+    if (FONT[ch]) {
+      const key = ch + color;
+      if (!glyphs[key]) {
+        const rows = [];
+        for (let i = 0; i < 7; i++) rows.push(parseInt(FONT[ch].substr(i * 2, 2), 16).toString(2).padStart(8, '0'));
+        glyphs[key] = spriteFrom(rows, { '1': color });
+      }
+      g.drawImage(glyphs[key], x, y);
+    }
+    x += 8;
+  }
+}
+const textC = (s, y, color) => text(s, (W - s.length * 8) >> 1, y, color);
+const TINY_ROWS = {
+  '0': [7, 5, 5, 5, 5, 5, 7], '1': [1, 1, 1, 1, 1, 1, 1], '2': [7, 1, 1, 7, 4, 4, 7], '3': [7, 1, 1, 7, 1, 1, 7], '4': [5, 5, 5, 7, 1, 1, 1],
+  '5': [7, 4, 4, 7, 1, 1, 7], '6': [7, 4, 4, 7, 5, 5, 7], '7': [7, 1, 1, 1, 1, 1, 1], '8': [7, 5, 5, 7, 5, 5, 7]
+};
+function points(n, cx, cy, color) {
+  const s = String(n), w = [...s].reduce((a, c) => a + (c === '1' ? 2 : 4), -1);
+  let x = Math.round(cx - w / 2);
+  g.fillStyle = '#000'; g.fillRect(x - 1, cy - 5, w + 2, 9);     // keep dots from showing through the digits
+  g.fillStyle = color;
+  for (const c of s) {
+    const off = c === '1' ? 2 : 0;
+    TINY_ROWS[c].forEach((r, j) => { for (let i = 0; i < 3; i++) if (r & (4 >> i)) g.fillRect(x + i - off, cy - 4 + j, 1, 1); });
+    x += c === '1' ? 2 : 4;
+  }
+}
+
+// ---------------------------------------------------------------- maze image --
+function renderMaze(color) {
+  const c = makeCanvas(W, H), x = c.getContext('2d');
+  x.fillStyle = color;
+  const solid = (i, j) => !isOpen(i, j);
+  const p = (i, j, w = 1, h = 1) => x.fillRect(i, j, w, h);
+  for (let j = MAZE_TOP; j < MAZE_TOP + MAZE.length; j++) for (let i = 0; i < COLS; i++) {
+    if (cell(i, j) !== '#') continue;
+    const X = i * T, Y = j * T;
+    const edge = i === 0 || i === COLS - 1;
+    const u = solid(i, j - 1), d = solid(i, j + 1);
+    const l = (edge && i === 0) || solid(i - 1, j), r = (edge && i > 0) || solid(i + 1, j);
+    const colX = l ? 3 : 4, rowY = u ? 3 : 4;
+    if (u && d && l && r) {                       // maybe an inside corner
+      const diag = (a, b) => (i + a < 0 || i + a >= COLS) ? true : solid(i + a, j + b);
+      if (!diag(-1, -1)) { p(X, Y + 4, 3); p(X + 3, Y + 3); p(X + 4, Y, 1, 3); }
+      if (!diag(1, -1))  { p(X + 5, Y + 4, 3); p(X + 4, Y + 3); p(X + 3, Y, 1, 3); }
+      if (!diag(-1, 1))  { p(X, Y + 3, 3); p(X + 3, Y + 4); p(X + 4, Y + 5, 1, 3); }
+      if (!diag(1, 1))   { p(X + 5, Y + 3, 3); p(X + 4, Y + 4); p(X + 3, Y + 5, 1, 3); }
+    } else if (u && d) p(X + colX, Y, 1, 8);
+    else if (l && r) p(X, Y + rowY, 8);
+    else {                                        // outside corner
+      const cx = X + colX, cy = Y + rowY, sx = l ? -1 : 1, sy = u ? -1 : 1;
+      p(cx + sx, cy + sy);
+      if (sx > 0) p(cx + 2, cy, X + 8 - cx - 2); else p(X, cy, cx - X - 1);
+      if (sy > 0) p(cx, cy + 2, 1, Y + 8 - cy - 2); else p(cx, Y, 1, cy - Y - 1);
+    }
+  }
+  // the outer line of the double border
+  const line = (x0, y0, x1, y1) => p(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) + 1, Math.abs(y1 - y0) + 1);
+  const top = MAZE_TOP * T, bot = (MAZE_TOP + MAZE.length) * T - 1;
+  for (const m of [0, 1]) {
+    const q = (x0, y0, x1, y1) => m ? line(W - 1 - x0, y0, W - 1 - x1, y1) : line(x0, y0, x1, y1);
+    q(2, top, 111, top); q(1, top + 1, 1, top + 1);
+    q(0, top + 2, 0, 13 * T - 3); q(1, 13 * T - 2, 1, 13 * T - 2);
+    q(2, 13 * T - 1, 5 * T - 2, 13 * T - 1); q(5 * T - 1, 13 * T, 5 * T - 1, 13 * T);
+    q(5 * T, 13 * T + 1, 5 * T, 16 * T - 2); q(5 * T - 1, 16 * T - 1, 5 * T - 1, 16 * T - 1);
+    q(0, 16 * T, 5 * T - 2, 16 * T);
+    q(0, 19 * T - 1, 5 * T - 2, 19 * T - 1); q(5 * T - 1, 19 * T, 5 * T - 1, 19 * T);
+    q(5 * T, 19 * T + 1, 5 * T, 22 * T - 2); q(5 * T - 1, 22 * T - 1, 5 * T - 1, 22 * T - 1);
+    q(2, 22 * T, 5 * T - 2, 22 * T); q(1, 22 * T + 1, 1, 22 * T + 1);
+    q(0, 22 * T + 2, 0, bot - 2); q(1, bot - 1, 1, bot - 1); q(2, bot, 111, bot);
+    // ghost house
+    q(84, 124, 103, 124); q(84, 124, 84, 155); q(84, 155, 111, 155);
+    q(87, 127, 103, 127); q(87, 127, 87, 152); q(87, 152, 111, 152);
+    q(103, 124, 103, 127);
+  }
+  return c;
+}
+const MAZE_BLUE = renderMaze(C.wall), MAZE_WHITE = renderMaze(C.flash);
+
+// --------------------------------------------------------------------- audio --
+// Every sound is rendered in 1/60 s slices, like the original sound chip driver.
+const Sound = {
+  ctx: null, master: null, bank: {}, loopName: null, loopNode: null, muted: false, voices: {},
+  WAVES: {
+    soft: p => 0.8 * Math.sin(p) + 0.25 * Math.sin(2 * p),
+    tri: p => { const f = p / (2 * Math.PI) % 1; return 4 * Math.abs(f - 0.5) - 1; },
+    reed: p => 0.6 * Math.sin(p) + 0.3 * Math.sin(2 * p) + 0.22 * Math.sin(3 * p) + 0.12 * Math.sin(5 * p)
+  },
+  unlock() {
+    if (!this.ctx) {
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!A) return;
+      try {
+        this.ctx = new A();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.muted ? 0 : 0.5;
+        this.master.connect(this.ctx.destination);
+        this.build();
+      } catch (e) { this.ctx = null; return; }
+    }
+    if (this.ctx.state !== 'running' && !G.paused) this.ctx.resume();
+  },
+  // fn(frame) -> [frequency, volume]
+  tone(frames, wave, fn, loop) {
+    const sr = this.ctx.sampleRate, per = sr / 60, n = Math.round(frames * per);
+    const b = this.ctx.createBuffer(1, n, sr), out = b.getChannelData(0), w = this.WAVES[wave];
+    let scale = 1;
+    if (loop) {                       // retune minutely so the loop point is click-free
+      let cyc = 0; for (let i = 0; i < frames; i++) cyc += fn(i)[0] / 60;
+      scale = Math.round(cyc) / cyc;
+    }
+    let ph = 0, v = loop ? fn(0)[1] : 0;
+    for (let s = 0; s < n; s++) {
+      const [f, vol] = fn(Math.min(frames - 1, Math.floor(s / per)));
+      ph += 2 * Math.PI * f * scale / sr;
+      const fade = loop ? 1 : Math.min(1, (n - s) / 120);
+      v += (vol - v) * 0.02;
+      out[s] = w(ph) * v * fade;
+    }
+    return b;
+  },
+  // voices: [[wave, volume, decay, [[midi, sixteenths], ...]], ...]
+  tune(unit, voices) {
+    const sr = this.ctx.sampleRate;
+    const len = Math.max(...voices.map(v => v[3].reduce((a, x) => a + x[1], 0))) * unit;
+    const b = this.ctx.createBuffer(1, Math.ceil((len + 0.05) * sr), sr), out = b.getChannelData(0);
+    for (const [wave, vol, decay, notes] of voices) {
+      const w = this.WAVES[wave]; let t = 0;
+      for (const [m, d] of notes) {
+        if (m) {
+          const f = 440 * Math.pow(2, (m - 69) / 12), n = Math.floor(d * unit * sr), o = Math.floor(t * sr);
+          for (let s = 0; s < n && o + s < out.length; s++) {
+            const env = Math.min(1, s / 60) * Math.exp(-s / sr * decay) * Math.min(1, (n - s) / 150);
+            out[o + s] += w(2 * Math.PI * f * s / sr) * vol * env;
+          }
+        }
+        t += d * unit;
+      }
+    }
+    return b;
+  },
+  build() {
+    const B = this.bank, up = [210, 330, 480, 660, 880], lerp = (a, b, k) => a + (b - a) * k;
+    B.waka0 = this.tone(5, 'tri', i => [up[i], 0.55]);
+    B.waka1 = this.tone(5, 'tri', i => [up[4 - i], 0.55]);
+    [[56, 370, 720], [50, 430, 830], [44, 490, 940], [38, 550, 1050], [32, 620, 1180]].forEach(([n, lo, hi], k) => {
+      B['siren' + k] = this.tone(n, 'soft', i => [lerp(lo, hi, 1 - Math.abs(i / n * 2 - 1)), 0.17], true);
+    });
+    B.fright = this.tone(8, 'reed', i => [150 + i * 46, 0.26], true);
+    B.eyes = this.tone(16, 'soft', i => [i < 12 ? 1500 - i * 75 : 640 + (i - 12) * 215, 0.17], true);
+    B.ghost = this.tone(32, 'reed', i => [120 + i * i * 1.55 + (i % 4) * 55, 0.45]);
+    B.fruit = this.tone(23, 'reed', i => [i < 11 ? 900 - i * 62 : 250 + (i - 11) * 78, 0.45]);
+    B.life = this.tone(120, 'soft', i => [1050, 0.5 * Math.pow(0.80, i % 12)]);
+    B.death = this.tone(94, 'reed', i => {
+      if (i < 72) {
+        const k = i % 12, base = 900 - Math.floor(i / 12) * 118;
+        return [base * (k < 6 ? 1 - k * 0.07 : 0.65 + (k - 6) * 0.05), 0.42];
+      }
+      const k = (i - 72) % 11; return [130 + k * 85, k > 8 ? 0 : 0.42];
+    });
+    // opening jingle
+    const riff = o => [[71 + o, 1], [83 + o, 1], [78 + o, 1], [75 + o, 1], [83 + o, .5], [78 + o, 1.5], [75 + o, 2]];
+    const bass = o => [[47 + o, 3], [59 + o, 1], [47 + o, 3], [59 + o, 1]];
+    B.intro = this.tune(0.131, [
+      ['reed', 0.36, 5, [...riff(0), ...riff(1), ...riff(0),
+        [75, .5], [76, .5], [77, 1], [77, .5], [78, .5], [79, 1], [79, .5], [80, .5], [81, 1], [83, 2]]],
+      ['soft', 0.38, 4, [...bass(0), ...bass(1), ...bass(0), [54, 2], [56, 2], [58, 2], [59, 2]]]
+    ]);
+    // intermission: a jaunty two-voice vamp
+    const a = [[65, 1], [68, 1], [70, 2], [65, 1], [68, 1], [70, 2], [65, 1], [68, 1], [70, 1], [72, 1], [70, 1], [68, 1], [65, 2]];
+    const b2 = [[65, 1], [68, 1], [70, 2], [65, 1], [68, 1], [70, 2], [75, 1], [74, 1], [72, 1], [70, 1], [68, 1], [67, 1], [65, 2]];
+    const wb = [[41, 2], [53, 2], [48, 2], [53, 2], [41, 2], [53, 2], [48, 2], [52, 2]];
+    B.inter = this.tune(0.143, [['reed', 0.34, 6, [...a, ...b2, ...a, ...b2]], ['soft', 0.4, 5, [...wb, ...wb, ...wb, ...wb]]]);
+  },
+  play(name) {
+    if (!this.ctx || G.demo) return;
+    if (this.voices[name]) { try { this.voices[name].stop(); } catch (e) {} }
+    const s = this.ctx.createBufferSource();
+    s.buffer = this.bank[name]; s.connect(this.master); s.start();
+    this.voices[name] = s;
+  },
+  loop(name) {
+    if (G.demo) name = null;
+    if (!this.ctx || name === this.loopName) return;
+    if (this.loopNode) this.loopNode.stop();
+    this.loopNode = null; this.loopName = name;
+    if (name) {
+      const s = this.loopNode = this.ctx.createBufferSource();
+      s.buffer = this.bank[name]; s.loop = true; s.connect(this.master); s.start();
+    }
+  },
+  silence() {
+    this.loop(null);
+    for (const k in this.voices) { try { this.voices[k].stop(); } catch (e) {} }
+    this.voices = {};
+  },
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.master) this.master.gain.value = this.muted ? 0 : 0.5;
+  }
+};
+
+// ---------------------------------------------------------------- game state --
+const G = {
+  state: 'title', t: 0, tick: 0, paused: false, demo: false,
+  score: 0, high: 0, newHigh: false, lives: 0, level: 1, bonusGiven: false, spec: levelSpec(1),
+  dots: null, left: 0, eaten: 0, fright: 0, combo: 0, wave: 0, waveT: 0, chase: false,
+  freeze: 0, victim: null, fruitT: 0, fruitPts: 0, idle: 0, global: false, globalN: 0, elroyOff: false, waka: 0
+};
+try { G.high = parseInt(localStorage.getItem('pacman.high') || '0', 10) || 0; } catch (e) {}
+
+const pac = { x: 0, y: 0, dir: LEFT, want: LEFT, acc: 0, pause: 0, moving: true, anim: 0 };
+// home: x inside the house;  corner: scatter target tile
+const ghosts = [
+  { id: 0, home: 112, corner: [25, 0] },
+  { id: 1, home: 112, corner: [2, 0] },
+  { id: 2, home: 96, corner: [27, 34] },
+  { id: 3, home: 128, corner: [0, 34] }
+];
+const DOOR_Y = 14 * T + 4, HOUSE_Y = 17 * T + 4, MID_X = 112;
+const tileOf = v => Math.floor(v / T);
+
+function setState(s) { G.state = s; G.t = 0; }
+
+function resetActors() {
+  Object.assign(pac, { x: MID_X, y: 26 * T + 4, dir: LEFT, want: LEFT, acc: 0, pause: 0, moving: true, anim: 2 });
+  for (const h of ghosts) Object.assign(h, {
+    x: h.home, y: h.id ? HOUSE_Y : DOOR_Y, dir: h.id === 0 ? LEFT : h.id === 1 ? DOWN : UP,
+    state: h.id ? 'home' : 'active', scared: false, reverse: false, acc: 0
+  });
+  G.fright = 0; G.combo = 0; G.wave = 0; G.chase = false; G.waveT = G.spec.waves[0];
+  G.freeze = 0; G.victim = null; G.fruitT = 0; G.fruitPts = 0; G.idle = 0;
+}
+function resetLevel() {
+  G.spec = levelSpec(G.level);
+  G.dots = new Uint8Array(COLS * ROWS); G.left = 0; G.eaten = 0;
+  for (let y = MAZE_TOP; y < 34; y++) for (let x = 0; x < COLS; x++) {
+    const c = cell(x, y), v = c === '.' ? 1 : c === 'o' ? 2 : 0;
+    G.dots[y * COLS + x] = v; if (v) G.left++;
+  }
+  ghosts.forEach(h => { h.count = 0; });
+  G.global = false; G.globalN = 0; G.elroyOff = false;
+  resetActors();
+}
+function startGame() {
+  Sound.silence();
+  Object.assign(G, { demo: false, paused: false, score: 0, lives: 3, level: 1, bonusGiven: false, newHigh: false, waka: 0 });
+  resetLevel(); setState('start'); Sound.play('intro');
+}
+function startDemo() {
+  G.demo = true; G.lives = 1; G.level = 1; resetLevel(); setState('ready');
+}
+function toTitle() { Sound.silence(); G.demo = false; setState('title'); }
+
+function addScore(n) {
+  if (G.demo) return;
+  G.score += n;
+  if (!G.bonusGiven && G.score >= 10000) { G.bonusGiven = true; G.lives++; Sound.play('life'); }
+  if (G.score > G.high) { G.high = G.score; G.newHigh = true; }
+}
+function saveHigh() { try { localStorage.setItem('pacman.high', String(G.high)); } catch (e) {} }
+
+// ------------------------------------------------------------------- Pac-Man --
+function stepPac() {
+  const tx = tileOf(pac.x), ty = tileOf(pac.y), inMaze = tx >= 0 && tx < COLS;
+  if (pac.want !== pac.dir) {
+    if (pac.want === opp(pac.dir)) pac.dir = pac.want;
+    // Turning is allowed anywhere inside the junction tile, so corners can be cut early.
+    else if (inMaze && isOpen(tx + DX[pac.want], ty + DY[pac.want])) pac.dir = pac.want;
+  }
+  const d = pac.dir, ox = mod(pac.x, T) - 4, oy = mod(pac.y, T) - 4;
+  const along = ox * DX[d] + oy * DY[d];
+  pac.moving = along < 0 || isOpen(tx + DX[d], ty + DY[d]);
+  if (pac.moving) { pac.x += DX[d]; pac.y += DY[d]; }
+  // slide diagonally onto the corridor's centre line
+  if (DX[d]) pac.y -= Math.sign(oy); else pac.x -= Math.sign(ox);
+  if (pac.x < -12) pac.x += W + 24; else if (pac.x >= W + 12) pac.x -= W + 24;
+}
+function movePac() {
+  if (pac.pause > 0) { pac.pause--; return; }
+  pac.acc += G.fright > 0 ? G.spec.pacFright : G.spec.pac;
+  while (pac.acc >= 1) {
+    pac.acc--; stepPac();
+    if (eatAt(tileOf(pac.x), tileOf(pac.y))) { break; }
+  }
+  if (pac.moving) pac.anim++;
+}
+function eatAt(tx, ty) {
+  if (tx < 0 || tx >= COLS) return false;
+  const i = ty * COLS + tx, v = G.dots[i];
+  if (!v) return false;
+  G.dots[i] = 0; G.left--; G.eaten++; G.idle = 0;
+  addScore(v === 2 ? 50 : 10);
+  pac.pause = v === 2 ? 3 : 1;                  // the original stalls Pac-Man while he chews
+  Sound.play('waka' + G.waka); G.waka ^= 1;
+  countDot();
+  if (v === 2) energize();
+  if (G.eaten === 70 || G.eaten === 170) { G.fruitT = 540 + Math.floor(Math.random() * 60); G.fruitPts = 0; }
+  return true;
+}
+function energize() {
+  G.combo = 0; G.fright = G.spec.frightTicks;
+  for (const h of ghosts) {
+    if (h.state === 'eyes' || h.state === 'enter') continue;
+    h.reverse = true; h.scared = G.fright > 0;
+  }
+}
+
+// ------------------------------------------------------------- ghost release --
+const nextHome = () => ghosts.find(h => h.state === 'home');
+function release(h) {
+  h.state = 'leave';
+  if (h.id === 3) G.elroyOff = false;
+}
+function countDot() {
+  if (G.global) {
+    G.globalN++;
+    if (G.globalN === 7 && ghosts[1].state === 'home') release(ghosts[1]);
+    else if (G.globalN === 17 && ghosts[2].state === 'home') release(ghosts[2]);
+    else if (G.globalN === 32 && ghosts[3].state === 'home') { G.global = false; G.globalN = 0; }
+  } else { const h = nextHome(); if (h) h.count++; }
+}
+function updateHouse() {
+  const h = nextHome();
+  if (!h) return;
+  if (!G.global && h.count >= G.spec.dotLimit[h.id]) release(h);
+  else if (++G.idle >= G.spec.idleLimit) { G.idle = 0; release(h); }
+}
+
+// -------------------------------------------------------------------- ghosts --
+function elroy() {
+  if (G.elroyOff) return 0;
+  return G.left <= G.spec.elroyDots / 2 ? 2 : G.left <= G.spec.elroyDots ? 1 : 0;
+}
+function target(h) {
+  if (h.state === 'eyes') return [13, 14];
+  if (!G.chase && !(h.id === 0 && elroy())) return h.corner;
+  const px = tileOf(pac.x), py = tileOf(pac.y), d = pac.dir;
+  // n tiles ahead of Pac-Man, including the original's overflow quirk when he faces up
+  const ahead = n => [px + DX[d] * n - (d === UP ? n : 0), py + DY[d] * n];
+  switch (h.id) {
+    case 0: return [px, py];
+    case 1: return ahead(4);
+    case 2: {
+      const a = ahead(2), b = ghosts[0];
+      return [2 * a[0] - tileOf(b.x), 2 * a[1] - tileOf(b.y)];
+    }
+    default: {
+      const dx = tileOf(h.x) - px, dy = tileOf(h.y) - py;
+      return dx * dx + dy * dy > 64 ? [px, py] : h.corner;
+    }
+  }
+}
+function chooseDir(h) {
+  const tx = tileOf(h.x), ty = tileOf(h.y);
+  if (tx < 0 || tx >= COLS) return h.dir;
+  const back = opp(h.dir);
+  if (h.scared) {
+    let d = Math.floor(Math.random() * 4);
+    for (let i = 0; i < 4; i++, d = (d + 3) & 3) if (d !== back && isOpen(tx + DX[d], ty + DY[d])) return d;
+    return back;
+  }
+  const noUp = h.state === 'active' && (ty === 14 || ty === 26) && (tx === 12 || tx === 15);
+  const [gx, gy] = target(h);
+  let best = back, bestD = Infinity;
+  for (let d = 0; d < 4; d++) {
+    if (d === back || (d === UP && noUp)) continue;
+    const nx = tx + DX[d], ny = ty + DY[d];
+    if (!isOpen(nx, ny)) continue;
+    const q = (nx - gx) * (nx - gx) + (ny - gy) * (ny - gy);
+    if (q < bestD) { bestD = q; best = d; }
+  }
+  return best;
+}
+function ghostSpeed(h) {
+  const s = G.spec;
+  switch (h.state) {
+    case 'home': case 'leave': return 0.5;
+    case 'eyes': case 'enter': return 2;
+  }
+  const tx = tileOf(h.x);
+  if (tileOf(h.y) === TUNNEL_ROW && (tx <= 5 || tx >= 22)) return s.tunnel;
+  if (h.scared) return s.ghostFright;
+  if (h.id === 0) { const e = elroy(); if (e) return e === 2 ? s.elroy2 : s.elroy1; }
+  return s.ghost;
+}
+function stepGhost(h) {
+  switch (h.state) {
+    case 'home':
+      if (h.y <= HOUSE_Y - 4) h.dir = DOWN; else if (h.y >= HOUSE_Y + 4) h.dir = UP;
+      h.y += DY[h.dir];
+      return;
+    case 'leave':
+      if (h.x !== MID_X) {
+        if (h.y !== HOUSE_Y) { h.y += Math.sign(HOUSE_Y - h.y); return; }
+        h.dir = h.x < MID_X ? RIGHT : LEFT; h.x += DX[h.dir];
+      } else if (h.y > DOOR_Y) { h.dir = UP; h.y--; }
+      else { h.state = 'active'; h.dir = h.reverse ? RIGHT : LEFT; h.reverse = false; }
+      return;
+    case 'enter':
+      if (h.y < HOUSE_Y && h.x === MID_X) { h.dir = DOWN; h.y++; }
+      else if (h.x !== h.home) { h.dir = h.x < h.home ? RIGHT : LEFT; h.x += DX[h.dir]; }
+      else { h.state = 'leave'; h.scared = false; h.reverse = false; }
+      return;
+  }
+  if (h.state === 'eyes' && h.y === DOOR_Y && h.x === MID_X) { h.state = 'enter'; h.dir = DOWN; return; }
+  if (mod(h.x, T) === 4 && mod(h.y, T) === 4) h.dir = chooseDir(h);
+  const ax = tileOf(h.x), ay = tileOf(h.y);
+  h.x += DX[h.dir]; h.y += DY[h.dir];
+  // mode-change reversals take effect as the ghost enters its next tile
+  if (h.reverse && (tileOf(h.x) !== ax || tileOf(h.y) !== ay)) { h.reverse = false; h.dir = opp(h.dir); }
+  if (h.x < -12) h.x += W + 24; else if (h.x >= W + 12) h.x -= W + 24;
+}
+function moveGhost(h) {
+  h.acc += ghostSpeed(h);
+  while (h.acc >= 1) { h.acc--; stepGhost(h); }
+}
+
+// Returns true if something happened that stops normal play this tick.
+function collide() {
+  for (const h of ghosts) {
+    if (h.state !== 'active') continue;
+    const near = Math.abs(h.x - pac.x) + Math.abs(h.y - pac.y) < 5;
+    if (!near && (tileOf(h.x) !== tileOf(pac.x) || tileOf(h.y) !== tileOf(pac.y))) continue;
+    if (h.scared) {
+      h.scared = false; h.state = 'eyes'; h.reverse = false; h.acc = 0;
+      G.victim = h; G.freeze = 60; h.worth = 200 << G.combo++;
+      addScore(h.worth); Sound.loop(null); Sound.play('ghost');
+    } else { Sound.silence(); setState('dying'); }
+    return true;
+  }
+  return false;
+}
+
+// --------------------------------------------------------------- demo player --
+function flood(starts, block) {
+  const dist = new Int16Array(COLS * ROWS).fill(-1), q = [], from = new Int8Array(COLS * ROWS).fill(-1);
+  for (const [x, y] of starts) { const i = y * COLS + mod(x, COLS); dist[i] = 0; q.push(i); }
+  for (let k = 0; k < q.length; k++) {
+    const i = q[k], x = i % COLS, y = (i / COLS) | 0;
+    for (let d = 0; d < 4; d++) {
+      if (!isOpen(x + DX[d], y + DY[d])) continue;
+      const n = (y + DY[d]) * COLS + mod(x + DX[d], COLS);
+      if (dist[n] >= 0 || (block && block(n, dist[i] + 1))) continue;
+      dist[n] = dist[i] + 1; from[n] = dist[i] === 0 ? d : from[i]; q.push(n);
+    }
+  }
+  return { dist, from, q };
+}
+function autopilot() {
+  const px = tileOf(pac.x), py = tileOf(pac.y);
+  if (px < 0 || px >= COLS) return;
+  const bad = ghosts.filter(h => (h.state === 'active' && !h.scared) || (h.state === 'leave' && h.y < 130));
+  const danger = flood(bad.map(h => [tileOf(h.x), h.state === 'leave' ? 14 : tileOf(h.y)]));
+  const reach = flood([[px, py]], (n, d) => danger.dist[n] >= 0 && danger.dist[n] <= d + 1);
+  const prey = G.fright > 90 ? ghosts.filter(h => h.scared && h.state === 'active').map(h => tileOf(h.y) * COLS + mod(tileOf(h.x), COLS)) : [];
+  const near = Math.min(99, ...bad.map(h => Math.abs(h.x - pac.x) + Math.abs(h.y - pac.y)));
+  let goal = -1, bestScore = Infinity;
+  for (const n of reach.q) {
+    let s = reach.dist[n];
+    if (!s) continue;
+    if (prey.includes(n)) s -= 12; else if (G.dots[n] === 2) s += near < 60 ? -10 : 14; else if (!G.dots[n]) continue;
+    if (s < bestScore) { bestScore = s; goal = n; }
+  }
+  if (goal < 0) {                                // nothing safe to eat: run for open space
+    let m = -1;
+    for (const n of reach.q) { const v = danger.dist[n] - reach.dist[n]; if (reach.dist[n] && v > m) { m = v; goal = n; } }
+  }
+  if (goal >= 0) pac.want = reach.from[goal];
+}
+
+// -------------------------------------------------------------------- update --
+function updatePlay() {
+  if (G.freeze > 0) {
+    G.freeze--;
+    for (const h of ghosts) if (h !== G.victim && (h.state === 'eyes' || h.state === 'enter')) moveGhost(h);
+    if (!G.freeze) G.victim = null;
+    return;
+  }
+  if (G.fright > 0) {
+    if (--G.fright === 0) ghosts.forEach(h => { h.scared = false; });
+  } else if (G.wave < G.spec.waves.length && --G.waveT <= 0) {
+    G.wave++; G.chase = G.wave % 2 === 1; G.waveT = G.spec.waves[G.wave] || 0;
+    for (const h of ghosts) if (h.state !== 'eyes' && h.state !== 'enter') h.reverse = true;
+  }
+  if (G.demo) autopilot();
+  movePac();
+  if (G.left === 0) { Sound.silence(); setState('clear'); return; }
+  if (collide()) return;
+  updateHouse();
+  for (const h of ghosts) moveGhost(h);
+  if (collide()) return;
+
+  if (G.fruitT > 0) {
+    G.fruitT--;
+    if (!G.fruitPts && Math.abs(pac.x - MID_X) < 6 && Math.abs(pac.y - (20 * T + 4)) < 6) {
+      G.fruitPts = FRUIT_PTS[G.spec.fruit]; G.fruitT = 120;
+      addScore(G.fruitPts); Sound.play('fruit');
+    }
+  }
+  const n = G.eaten;
+  Sound.loop(ghosts.some(h => h.state === 'eyes' || h.state === 'enter') ? 'eyes' : G.fright > 0 ? 'fright'
+    : 'siren' + (n < 116 ? 0 : n < 180 ? 1 : n < 212 ? 2 : n < 228 ? 3 : 4));
+}
+
+const DEATH_AT = 60, DEATH_LEN = 95, INTER_LEN = [600, 560, 620];
+function interAct() {           // which intermission follows the level just cleared, or -1
+  const l = G.level;
+  return l === 2 ? 0 : l === 5 ? 1 : (l === 9 || l === 13 || l === 17) ? 2 : -1;
+}
+function nextLevel() { G.level++; resetLevel(); setState('ready'); }
+
+function update() {
+  G.tick++; G.t++;
+  switch (G.state) {
+    case 'title': if (G.t > 1560) startDemo(); break;
+    case 'start': if (G.t >= 255) setState('play'); break;
+    case 'ready': if (G.t >= 120) setState('play'); break;
+    case 'play': updatePlay(); if (G.demo && G.t > 3000) toTitle(); break;
+    case 'dying':
+      if (G.t === DEATH_AT) Sound.play('death');
+      if (G.t >= DEATH_AT + DEATH_LEN + 45) {
+        if (G.demo) { toTitle(); break; }
+        G.lives--;
+        if (G.lives <= 0) { saveHigh(); setState('over'); break; }
+        G.global = true; G.globalN = 0; G.elroyOff = true;
+        resetActors(); setState('ready');
+      }
+      break;
+    case 'clear':
+      if (G.t >= 260) {
+        if (G.demo) toTitle();
+        else if (interAct() >= 0) { setState('inter'); Sound.play('inter'); }
+        else nextLevel();
+      }
+      break;
+    case 'inter': if (G.t >= INTER_LEN[interAct()]) { Sound.silence(); nextLevel(); } break;
+    case 'over': if (G.t > 480) toTitle(); break;
+  }
+}
+
+// ------------------------------------------------------------------- drawing --
+const spr = (img, x, y) => g.drawImage(img, Math.round(x) - (img.width >> 1), Math.round(y) - (img.height >> 1));
+const pacFrame = n => [0, 1, 2, 1][(n >> 1) & 3];
+function drawGhost(h) {
+  if (h === G.victim) { points(h.worth, h.x, h.y, C.cyan); return; }
+  const f = (G.tick >> 3) & 1;
+  if (h.state === 'eyes' || h.state === 'enter') spr(EYES[h.dir], h.x, h.y);
+  else if (h.scared) {
+    const white = G.fright < G.spec.flashes * 28 && Math.floor((G.fright - 1) / 14) % 2 === 0;
+    spr(SCARED[white ? 1 : 0][f], h.x, h.y);
+  } else spr(GHOST[h.id][h.dir][f], h.x, h.y);
+}
+function drawEnergizer(x, y) {
+  g.fillStyle = C.dot; g.fillRect(x + 2, y, 4, 8); g.fillRect(x + 1, y + 1, 6, 6); g.fillRect(x, y + 2, 8, 4);
+}
+function drawDots(blink) {
+  for (let y = MAZE_TOP; y < 34; y++) for (let x = 0; x < COLS; x++) {
+    const v = G.dots[y * COLS + x];
+    if (v === 1) { g.fillStyle = C.dot; g.fillRect(x * T + 3, y * T + 3, 2, 2); }
+    else if (v === 2 && blink) drawEnergizer(x * T, y * T);
+  }
+}
+function drawHud(showLives) {
+  const playing = G.state !== 'title' && G.state !== 'over' && !G.demo;
+  if (!playing || (G.tick >> 4) & 1) text('1UP', 24, 0, C.white);
+  textC('HIGH SCORE', 0, C.white);
+  const s = G.score ? String(G.score) : '00', hs = G.high ? String(G.high) : '';
+  text(s, 56 - s.length * 8, 8, C.white);
+  text(hs, 136 - hs.length * 8, 8, C.white);
+  if (Sound.muted) text('MUTE', 184, 8, '#777799');
+  if (!showLives) return;
+  for (let i = 0; i < Math.min(5, showLives - 1); i++) spr(PAC[LEFT][1], 24 + i * 16, 280);
+  for (let i = Math.max(1, G.level - 6), x = 208; i <= G.level; i++, x -= 16) spr(FRUIT[at(FRUIT_OF, i)], x, 280);
+}
+
+function drawPlayfield() {
+  const st = G.state, t = G.t;
+  const clearing = st === 'clear' && t > 110;
+  const white = clearing && t < 230 && Math.floor((t - 110) / 15) % 2 === 0;
+  if (clearing && t >= 236) return;
+  g.drawImage(white ? MAZE_WHITE : MAZE_BLUE, 0, 0);
+  if (!clearing) { g.fillStyle = C.door; g.fillRect(104, 125, 16, 2); }
+  drawDots(st === 'start' || st === 'ready' || st === 'over' || G.paused || (G.tick % 20) < 10);
+
+  if (st === 'start' || st === 'ready') textC('READY!', 20 * T, C.pac);
+  if (st === 'start' && t < 130) { textC('PLAYER ONE', 14 * T, C.cyan); return; }
+  if (st === 'over') {
+    textC('GAME  OVER', 20 * T, C.red);
+    if (G.newHigh) { g.fillStyle = '#000'; g.fillRect(48, 14 * T - 2, 128, 11); textC('NEW HIGH SCORE!', 14 * T, C.cyan); }
+    if (t > 60 && (t >> 5) & 1) { g.fillStyle = '#000'; g.fillRect(24, 34 * T + 2, 176, 14); textC('PRESS ENTER TO PLAY', 34 * T + 5, C.white); }
+    return;
+  }
+  if (G.demo && (G.tick >> 5) & 1) textC('PRESS ENTER', 20 * T, C.red);
+
+  if (st === 'play' && G.fruitT > 0) {
+    if (G.fruitPts) points(G.fruitPts, MID_X, 20 * T + 4, C.pink);
+    else spr(FRUIT[G.spec.fruit], MID_X, 20 * T + 4);
+  }
+  if (st === 'dying' && t >= DEATH_AT) {
+    const k = Math.floor((t - DEATH_AT) / (DEATH_LEN / 11));
+    if (k < 11) spr(DEATH[k], pac.x, pac.y);
+    return;
+  }
+  if (!G.victim) {
+    let f = pacFrame(pac.anim);
+    if (st === 'clear') f = 0;
+    else if (st === 'ready' || st === 'start') f = 0;
+    else if (!pac.moving && f === 0) f = 1;
+    spr(PAC[pac.dir][f], pac.x, pac.y);
+  }
+  if (!clearing) for (let i = 3; i >= 0; i--) drawGhost(ghosts[i]);
+}
+
+const CAST = [['SHADOW', '"BLINKY"'], ['SPEEDY', '"PINKY"'], ['BASHFUL', '"INKY"'], ['POKEY', '"CLYDE"']];
+function drawTitle() {
+  const t = G.t;
+  g.save(); g.translate(56, 27); g.scale(2, 2);
+  text('PAC-MAN', 0.5, 0.5, '#de3a00'); text('PAC-MAN', 0, 0, C.pac);
+  g.restore();
+  text('CHARACTER / NICKNAME', 48, 54, C.white);
+  CAST.forEach(([name, nick], i) => {
+    const s = t - 40 - i * 80, y = 76 + i * 20, col = GHOST_COLORS[i];
+    if (s < 0) return;
+    spr(GHOST[i][RIGHT][0], 38, y);
+    if (s > 30) text('-' + name, 52, y - 4, col);
+    if (s > 50) text(nick, 140, y - 4, col);
+  });
+  if (t > 380) {
+    g.fillStyle = C.dot; g.fillRect(83, 194, 2, 2); text('10 PTS', 96, 191, C.white);
+    if (t % 20 < 10 || t < 440) drawEnergizer(80, 205); text('50 PTS', 96, 205, C.white);
+  }
+  drawTitleChase(t - 440);
+  if ((G.tick >> 5) & 1) textC('PRESS ENTER TO START', 232, C.pac);
+  textC('ARROWS OR WASD TO MOVE', 254, C.white);
+  textC('P  PAUSE    M  MUTE', 266, C.white);
+}
+// Four ghosts chase Pac-Man to the energizer; then the tables turn.
+function drawTitleChase(t) {
+  const y = 170, f = (G.tick >> 3) & 1, turn = 172;
+  if (t < 0) return;
+  if (t < turn) {
+    if (t % 20 < 10) drawEnergizer(28, y - 4);
+    spr(PAC[LEFT][pacFrame(t)], 240 - t * 1.2, y);
+    for (let i = 0; i < 4; i++) spr(GHOST[i][LEFT][f], 272 + i * 17 - t * 1.25, y);
+    return;
+  }
+  // Pac-Man leaves x=34 heading right; each catch freezes the action briefly
+  let k = t - turn, px = 34, gone = 0;
+  const gx0 = 272 - turn * 1.25;
+  for (let i = 0; i < 4; i++) {
+    const gap = gx0 + i * 17 - 34 - (i ? 0 : 6);
+    const meet = Math.round(gap / (1.25 - 0.6)), dt = meet - (i ? Math.round((gx0 + (i - 1) * 17 - 34 - (i - 1 ? 0 : 6)) / 0.65) : 0);
+    if (k < dt) break;
+    k -= dt; px += dt * 1.25; gone++;
+    if (k < 45) {
+      const el = (px - 34) / 1.25;
+      points(200 << i, px, y, C.cyan);
+      for (let j = i + 1; j < 4; j++) spr(SCARED[0][f], gx0 + j * 17 + el * 0.6, y);
+      return;
+    }
+    k -= 45;
+  }
+  px += k * 1.25;
+  const el = (px - 34) / 1.25;
+  if (px < 250) spr(PAC[RIGHT][pacFrame(t)], px, y);
+  for (let j = gone; j < 4; j++) spr(SCARED[0][f], gx0 + j * 17 + el * 0.6, y);
+}
+
+function drawInter() {
+  const t = G.t, act = interAct(), y = 148, f = (G.tick >> 3) & 1;
+  const px = 240 - t * 1.25;
+  if (px > -20) spr(PAC[LEFT][pacFrame(t)], px, y);
+  if (act === 0) {
+    const bx = 274 - t * 1.36;
+    if (bx > -20) spr(GHOST[0][LEFT][f], bx, y);
+    if (t > 260) {
+      const k = t - 260;
+      spr(SCARED[0][f], -10 + k * 0.86, y);
+      spr(BIGPAC[RIGHT][pacFrame(t >> 1)], -64 + k * 1.05, y - 9);
+    }
+  } else if (act === 1) {
+    const nail = 110, hit = Math.ceil((274 - nail) / 1.25), k = t - hit;
+    let bx = 274 - t * 1.25, dir = LEFT;
+    if (k > 0) bx = nail - Math.min(k, 110) * 0.15;
+    const torn = k > 110;
+    if (torn && k > 170) dir = (k > 230 && k < 300) ? RIGHT : UP;
+    g.fillStyle = C.white; g.fillRect(nail + 7, y + 2, 1, 5); g.fillRect(nail + 6, y + 1, 3, 1);
+    if (k > 0 && !torn) { g.fillStyle = C.red; g.fillRect(Math.round(bx) + 5, y + 5, nail + 3 - Math.round(bx), 2); }
+    if (torn) { g.fillStyle = C.red; g.fillRect(nail + 3, y + 4, 4, 3); g.fillRect(nail + 2, y + 6, 2, 1); }
+    spr(GHOST[0][dir][torn ? 0 : f], bx, y);
+    if (torn) {
+      const x = Math.round(bx);
+      g.fillStyle = '#000'; g.fillRect(x + 3, y + 3, 4, 4); g.fillStyle = C.peach; g.fillRect(x + 2, y + 4, 3, 3);
+    }
+  } else if (act === 2) {
+    const bx = 274 - t * 1.25;
+    if (bx > -20) spr(PATCHED[f], bx, y);
+    if (t > 300) spr(BARE[f], -20 + (t - 300) * 1.1, y + 2);
+  }
+}
+
+function draw() {
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  if (G.state === 'title') { drawTitle(); drawHud(0); }
+  else if (G.state === 'inter') { drawInter(); drawHud(G.lives); }
+  else {
+    drawPlayfield();
+    // the life in play leaves the row of spares once Pac-Man takes the field
+    drawHud(G.demo || G.state === 'over' ? 0 : G.state === 'start' && G.t < 130 ? G.lives + 1 : G.lives);
+  }
+  if (G.paused) {
+    g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(0, 16, W, 256);
+    g.fillStyle = '#000'; g.fillRect(44, 116, 136, 48);
+    g.fillStyle = C.wall; g.fillRect(44, 116, 136, 1); g.fillRect(44, 163, 136, 1); g.fillRect(44, 116, 1, 48); g.fillRect(179, 116, 1, 48);
+    textC('PAUSED', 128, C.pac); textC('P TO RESUME', 145, C.white);
+  }
+  sctx.drawImage(buf, 0, 0, screen.width, screen.height);
+}
+
+// --------------------------------------------------------------------- input --
+const KEYS = { ArrowUp: UP, ArrowLeft: LEFT, ArrowDown: DOWN, ArrowRight: RIGHT, KeyW: UP, KeyA: LEFT, KeyS: DOWN, KeyD: RIGHT };
+const canPause = () => !G.demo && G.state !== 'title' && G.state !== 'over';
+function setPaused(p) {
+  if (p === G.paused || (p && !canPause())) return;
+  G.paused = p;
+  if (Sound.ctx) { if (p) Sound.ctx.suspend(); else Sound.ctx.resume(); }
+}
+function pressStart() {
+  if (G.paused) { setPaused(false); return; }
+  if (G.state === 'title' || G.demo || (G.state === 'over' && G.t > 45)) startGame();
+  else if (G.state === 'inter' && G.t > 20) { Sound.silence(); nextLevel(); }
+}
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const dir = KEYS[e.code] !== undefined ? KEYS[e.code] : KEYS[e.key];
+  const known = dir !== undefined || ['Enter', 'NumpadEnter', 'Space', 'KeyP', 'Escape', 'KeyM'].includes(e.code);
+  if (!known) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  Sound.unlock();
+  if (dir !== undefined) {
+    if (G.paused) return;
+    if (G.demo || G.state === 'title') { startGame(); }
+    if (!G.demo) pac.want = dir;
+  } else if (e.code === 'KeyM') Sound.toggleMute();
+  else if (e.code === 'KeyP' || e.code === 'Escape') setPaused(!G.paused);
+  else pressStart();
+});
+screen.addEventListener('pointerdown', () => { Sound.unlock(); pressStart(); });
+addEventListener('blur', () => setPaused(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
+addEventListener('pagehide', saveHigh);
+addEventListener('resize', resize);
+
+// ----------------------------------------------------------------- main loop --
+let last = 0, acc = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = (now - last) / 1000; last = now;
+  // snap to common refresh rates so a 60 Hz display gets exactly one tick per frame
+  for (const r of [1 / 120, 1 / 60, 1 / 30]) if (Math.abs(dt - r) < 0.0008) dt = r;
+  acc += Math.min(dt, 0.1);
+  let ran = false;
+  while (acc >= STEP - 1e-6) { acc -= STEP; if (!G.paused) update(); ran = true; }
+  if (ran) draw();
+}
+resetLevel();
+resize();
+requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
