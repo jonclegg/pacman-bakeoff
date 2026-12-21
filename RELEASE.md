@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, PR, what changed for gallery visitors, what an operator must do and what it cost.
 
-## 2026-12-21: add claude-sonnet-5-6 (79) (PR #PRN)
+## 2026-12-21: add claude-sonnet-5-6 (79) (PR #87)
 
 - **What changed:** a new card, `claude-sonnet-5-6` (Claude Sonnet 5.6, released 2026-12-21), scored 79 on v5 (v4 79, v3 95, v2 91). Like `claude-fable-5-2` and `gpt-6.3-astra`, the model declined to recreate Pac-Man's copyrighted characters, art, maze or sounds and built an original mouse-and-cats pantry maze chase, Midnight Munch. Its mechanics are clean (0 majors; three symmetric 25×27 mazes with 0 dead ends and 0 unreachable items, full arcade cat targeting, 7/20/7/20/5/20/5 waves with reversals, dot counters 0/0/30/60 + 4 s idle timer + 7/17/32 post-death global counter, Cruise Elroy 20/10 gated on Biscuit leaving, BFS yarn homing with unfrightened revive, fixed 1/120 s step; Controls minor for no touch/swipe or mid-game restart, Sound minor for no continuous siren and original intro), and it takes the full −22 visual deduction plus +6 in re-themed extras (bonus treat +3, animated four-cat roster attract +2, level-clear wall flash +1; `fit.py` not measured, V2/V3 already major). Scoring docs v2–v5 gain its rows; `bench/or_proxy.py` gains an explicit provider pin for `anthropic/claude-sonnet-5.6` (`anthropic`).
 - **Operator:** none for the site. Judged by one reviewer, not two blind judges; re-judge the usual v5 way if needed.
