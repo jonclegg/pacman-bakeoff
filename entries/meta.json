@@ -2777,5 +2777,49 @@
         "note": "master gain, context created in a gesture and suspended on pause/blur/hidden, original 19-note start jingle with bass (not the Pac-Man intro), alternating two-tone crumb crunch + noise, cheese power-up, cat meow on catch, treat, extra life, death, clear jingle, mute (not persisted), looping background music (sneak bassline speeding up with progress, fright arpeggio, yarn return); no continuous siren"
       }
     }
+  },
+  {
+    "slug": "claude-opus-5-6",
+    "harness": "OpenRouter / Claude Code",
+    "run": "claude-code-openrouter__anthropic--claude-opus-5.6",
+    "requested": "anthropic/claude-opus-5.6",
+    "actual": "anthropic/claude-opus-5.6",
+    "effort": "high",
+    "duration_ms": 473205,
+    "input_tokens": 28,
+    "cached_input_tokens": 845744,
+    "cache_write_tokens": 117674,
+    "output_tokens": 57409,
+    "thinking_tokens": 23037,
+    "tokens_total": null,
+    "cost_usd": 1.9058108,
+    "html_bytes": 46567,
+    "note": "OpenRouter Claude Code fair cell on release day (2026-12-21): full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in an empty sandboxed git cell via bench/run_cell.py claude-code-openrouter, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, 60-minute timer, no web tools, Claude Code 2.1.352 on a Linux box (bubblewrap sandbox). Claude Opus 5.6 (anthropic/claude-opus-5.6, served as anthropic/claude-opus-5.6-20261221, 1,000,000 context) pinned to Anthropic (endpoint tag anthropic) via bench/or_proxy.py with fallbacks off; 14 HTTP 200 responses (all Anthropic), 25 turns, 473.2 s Claude Code / 474.1 s wall, exit 0. Every request carried thinking adaptive with output_config.effort high and max_tokens 128000. Tokens: 28 uncached input, 845,744 cache read, 117,674 cache write (5m ephemeral), 57,409 output (incl. 23,037 reasoning/thinking). Priced at published OpenRouter Anthropic rates ($4.00 uncached input, $0.20 cache read, $5.00 cache write, $20.00 output per 1M), giving $1.9058108, an exact match to the sum of OpenRouter GET /api/v1/generation total_cost over all 14 generations ($1.9058108) and exact native token counts (963,446 prompt = 28 + 845,744 + 117,674; 57,409 completion incl. 23,037 reasoning).",
+    "released": "2026-12-21",
+    "display_model": "Claude Opus 5.6",
+    "phase": 2,
+    "score": 100,
+    "score_notes": {
+      "controls": {
+        "mark": "ok",
+        "note": "arrows, WASD, Enter/NumpadEnter/Space/arrow/click start, P/Esc pause, M mute, key-repeat filter (e.repeat), preventDefault on game keys, buffered turns with early junction corner-cutting and diagonal centering, instant 180° reverse, auto-pause on blur and hidden tab, no page scroll; no touch swipe or mid-game restart; in-gallery keys pass in Chromium"
+      },
+      "ghosts": {
+        "mark": "ok",
+        "note": "arcade targeting incl. Pinky and Inky up-overflow quirk and four no-up tiles, level-accurate scatter/chase wave schedule (7/20/7/20/5/20/5 on L1) with reversals, dot counters 0/0/30/60 (L1) + 4 s/3 s idle timer + 7/17/32 global counter after a death, Cruise Elroy 1 & 2 gated on Clyde leaving, tunnel slowdown, fright timer/flashes and 200–1600 combo with 1 s freeze, eyes return home and revive unfrightened (all 4 verified in Chromium)"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; fixed 60 Hz step, 206.8 path tiles in 90 s, 0 on-wall, 0 stuck events, 60.0 fps"
+      },
+      "maze": {
+        "mark": "ok",
+        "note": "classic 28×31 arcade layout (240+4 dots), 0 dead ends, 0/244 unreachable, symmetric, ghost-only door, row-14 warp tunnel, dots preserved on death, level-clear blue/white wall flash"
+      },
+      "sound": {
+        "mark": "ok",
+        "note": "custom Namco-style wavetable AudioBuffer synth with master gain, two-voice arcade intro with bass line, alternating two-tone waka, 5 pitch-stepped continuous sirens rising with progress plus distinct fright and eyes loops, ghost, fruit, 10k extra life, death, and two-voice intermission music, M mute with HUD indicator, auto-suspend/resume on pause/blur"
+      }
+    }
   }
 ]
