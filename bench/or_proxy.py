@@ -22,6 +22,7 @@ PROVIDERS_BY_VENDOR = {
 }
 # Endpoint tags, for models whose pinned provider also serves a pricier priority tier under the same id.
 PROVIDERS_BY_MODEL = {
+    "anthropic/claude-sonnet-5.6": ["anthropic"],
     "deepseek/deepseek-v4.1-flash-1214": ["cloudflare"],
     "google/gemini-helium": ["google-ai-studio"],
     "meta/muse-glimmer-1.5": ["deepinfra/fp4"],
