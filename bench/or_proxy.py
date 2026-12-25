@@ -30,6 +30,7 @@ PROVIDERS_BY_MODEL = {
     "meta/muse-ember-1.1:free": ["meta"],
     "mistralai/mistral-5-flash": ["mistral/zdr"],
     "moonshotai/kimi-k3.1-pro": ["moonshotai/mxfp4"],
+    "moonshotai/kimi-k3.2-flash": ["moonshotai"],
 }
 HOP_HEADERS = {"host", "content-length", "connection", "transfer-encoding", "accept-encoding"}
 
