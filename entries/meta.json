@@ -2821,5 +2821,49 @@
         "note": "custom Namco-style wavetable AudioBuffer synth with master gain, two-voice arcade intro with bass line, alternating two-tone waka, 5 pitch-stepped continuous sirens rising with progress plus distinct fright and eyes loops, ghost, fruit, 10k extra life, death, and two-voice intermission music, M mute with HUD indicator, auto-suspend/resume on pause/blur"
       }
     }
+  },
+  {
+    "slug": "kimi-k3-2-flash",
+    "harness": "OpenRouter / Claude Code",
+    "run": "claude-code-openrouter__moonshotai--kimi-k3.2-flash",
+    "requested": "moonshotai/kimi-k3.2-flash",
+    "actual": "moonshotai/kimi-k3.2-flash",
+    "effort": "high",
+    "duration_ms": 777618,
+    "input_tokens": 131554,
+    "cached_input_tokens": 2349312,
+    "cache_write_tokens": 0,
+    "output_tokens": 105785,
+    "thinking_tokens": 54362,
+    "tokens_total": null,
+    "cost_usd": 0.1805041,
+    "html_bytes": 64022,
+    "note": "OpenRouter Claude Code fair cell on 2026-12-25: full fair-cell PROMPT.md (bench/prompts/pacman.md, sha256 55c6d2ec) in an empty sandboxed git cell via bench/run_cell.py claude-code-openrouter, effort high, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, 60-minute timer, no web tools, Claude Code 2.1.352 on a Linux box (bubblewrap sandbox). Kimi K3.2 Flash (moonshotai/kimi-k3.2-flash, served as moonshotai/kimi-k3.2-flash-20261221, 1,048,576 context) pinned to Moonshot AI (endpoint tag moonshotai) via bench/or_proxy.py with fallbacks off; 32 HTTP 200 responses (all Moonshot AI), 53 turns, 777.6 s Claude Code / 778.2 s wall, exit 0. Every request carried thinking adaptive with output_config.effort high and max_tokens 128000. Tokens: 131,554 uncached input, 2,349,312 cache read, 0 cache write, 105,785 output (incl. 54,362 reasoning/thinking). Priced at published OpenRouter Moonshot AI rates ($0.30 uncached input, $0.006 cache read, $1.20 output per 1M), giving $0.1805041, an exact match to the sum of OpenRouter GET /api/v1/generation total_cost over all 32 generations ($0.1805041) and exact native token counts (2,480,866 prompt = 131,554 + 2,349,312; 105,785 completion incl. 54,362 reasoning).",
+    "released": "2026-12-21",
+    "display_model": "Kimi K3.2 Flash",
+    "phase": 2,
+    "score": 85,
+    "score_notes": {
+      "controls": {
+        "mark": "minor",
+        "note": "arrows, WASD, Enter/Space/click/tap start, P/Esc pause, M mute, R restart, swipe steering, held-key stack with 480 ms turn buffer, instant reverse, 0.30-tile pre-turn cornering, auto-pause on blur and hidden tab, no page scroll; no key-repeat filter on P/Esc/M/R; in-gallery keys pass in Chromium"
+      },
+      "ghosts": {
+        "mark": "ok",
+        "note": "four arcade targeting rules (Blinky/Pinky/Inky/Clyde, no Pinky/Inky up-overflow quirk), four no-up tiles, level-accurate scatter/chase waves (7/20/7/20/5/20/5 on L1) with reversals, timer/dot house release, two-stage Cruise Elroy, tunnel slowdown, fright reversal with random turns, flashing and 200–1600 combo, eyes return home and revive unfrightened; live: all four ghosts roam 82–112 distinct tiles (172–339 tiles traveled)"
+      },
+      "stuck": {
+        "mark": "ok",
+        "note": "never; dt-clamped movement with center-snap, 227.0 path tiles in 90 s, 0.005 on-wall, 0 stuck events, 60.0 fps"
+      },
+      "maze": {
+        "mark": "minor",
+        "note": "classic 28×31 arcade layout (240+4 dots), 0 dead ends, 0/244 unreachable, wrapping side tunnels, ghost-only pink door; row 14 is 24 characters instead of 28, placing the right tunnel-row dot at (14,17) beside the ghost house instead of (14,21) in the right corridor (asymmetric row 14)"
+      },
+      "sound": {
+        "mark": "ok",
+        "note": "master gain, gesture unlock (330 running starts live), authentic arcade intro melody with harmony bass, alternating waka, continuous siren rising with progress and continuous fright warble (both silenced on pause/non-playing), eat ghost, eat fruit, extra life, death, level clear, mute persisted to localStorage"
+      }
+    }
   }
 ]
